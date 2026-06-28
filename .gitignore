@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables (поте СТО git!)
+.env
+.env.local
+.env.production
+server/.env
+client/.env
+
+# Production builds
+client/build/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Editor / OS files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Cache
+.npm
+.cache/
