@@ -64,11 +64,15 @@ router.get("/search",protect,async (req,res) => {
 });
 
 // GET method that gives us all the flights available given the countries and the date(s)
-router.get("/", async (req, res) => {
+router.get("/", protect, async (req, res) => {
   const { from, to, date } = req.query;
 
   if (!from || !to || !date) {
     return res.status(400).json({ message: "Please provide from, to and date" });
+  }
+
+  if (!codeToinfo[from] || !codeToinfo[to]) {
+    return res.status(400).json({ message: "Please pick airports from the suggestions" });
   }
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {

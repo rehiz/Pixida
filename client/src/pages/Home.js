@@ -74,7 +74,7 @@ export default function Home() {
     const token = localStorage.getItem("token");
     const res = await fetch(`/api/flights/search?q=${encodeURIComponent(query)}`,
     {headers:{Authorization:`Bearer ${token}`}});
-    if (res.status === 401) return handleUnauthorized;
+    if (res.status === 401) return handleUnauthorized();
 
     if (!res.ok) return setter([]);
     setter(await res.json());
@@ -98,11 +98,13 @@ export default function Home() {
     const res = await fetch(`/api/event/${to}/${date}/${DateofReturn}`,{
       headers:{Authorization:`Bearer ${token}`}});
     
-    if (res.status === 401) return handleUnauthorized;
-    if (!res.ok) return;
-    const data = await res.json();
-    
+    if (res.status === 401) return handleUnauthorized();
     SetEventLoading(false);
+    if (!res.ok) {
+      SetEvents([]);
+      return;
+    }
+    const data = await res.json();
     SetEvents(data);
   }
 
@@ -147,8 +149,12 @@ export default function Home() {
       `/api/weather/searchweather/${encodeURIComponent(to)}/${encodeURIComponent(date)}/${encodeURIComponent(return_date)}`,{
       headers:{Authorization:`Bearer ${token}`}});
     
-    if (res.status === 401) return handleUnauthorized;
-    if (!res.ok) return;
+    if (res.status === 401) return handleUnauthorized();
+    if (!res.ok) {
+      setWeather({ error: "Weather is unavailable right now" });
+      setWeatherLoading(false);
+      return;
+    }
     
     const data = await res.json();
     if(desiredEnd > maxForecast ){
@@ -167,7 +173,7 @@ export default function Home() {
     const res = await fetch(`/api/siteseeing/${encodeURIComponent(to)}`,
     {headers:{Authorization:`Bearer ${token}`}});
     
-    if (res.status === 401) return handleUnauthorized;
+    if (res.status === 401) return handleUnauthorized();
     if(!res.ok){
       setSitesLoading(false);
       return;
@@ -188,6 +194,7 @@ export default function Home() {
       setFlightError("");
       setWeather(null);
       setSites([]);
+      SetEvents([]);
       const token = localStorage.getItem("token");
 
       if (!from || !to || !date) {
@@ -206,7 +213,7 @@ export default function Home() {
       const outRes = await fetch(`/api/flights?from=${from}&to=${to}&date=${date}`,{
         headers:{Authorization:`Bearer ${token}`}});
       const outData = await outRes.json();
-      if (outRes.status === 401) return handleUnauthorized;
+      if (outRes.status === 401) return handleUnauthorized();
       if (!outRes.ok) {
         setFlightError((outData.message).replace("flights","results"));
         return;
@@ -221,6 +228,7 @@ export default function Home() {
         const retRes = await fetch(`/api/flights?from=${to}&to=${from}&date=${returndate}`,{
           headers:{Authorization:`Bearer ${token}`}});
         const retData = await retRes.json();
+        if (retRes.status === 401) return handleUnauthorized();
         if (!retRes.ok) {
           setFlightError(retData.message);
           return;
