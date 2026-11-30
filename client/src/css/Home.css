@@ -163,10 +163,8 @@ body::before {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  margin: 0 auto 20px;
-  max-width: 1200px;
   width: 100%;
-  padding: 0 20px;
+  min-width: 0;
 }
 
 .flight-card {
@@ -190,7 +188,7 @@ body::before {
 
 .flight-left {
   flex: 1;
-  min-width: 700px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -390,17 +388,49 @@ body::before {
 .flight_results {
   display: flex;
   flex-direction: column;
-  float: left;
+  gap: 24px;
+  min-width: 0;
 }
+
+/* Results: flights on the left, weather/sights/events on the right */
+.results_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto 40px;
+  padding: 0 20px;
+  align-items: start;
+}
+
+.results_layout.has_info {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  max-width: 1500px;
+}
+
+/* Events: own row under flights + info, centered across the page */
+.events_row {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  max-width: 900px;
+  min-width: 0;
+}
+
+/* Shrink the hero once results are on screen so they start higher */
+.home--results .hero {
+  margin: 10px auto 0;
+  padding: 16px 20px 0;
+}
+.home--results .hero_title { font-size: 34px; }
+.home--results .search_div { margin: 16px auto 24px; }
 
 /* Info panel */
 .info_panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  align-items: flex-start;
-  margin: 20px;
-  padding: 20px;
+  gap: 24px;
+  min-width: 0;
 }
 
 .weather_span {
@@ -519,9 +549,8 @@ body::before {
 .siteseeing-div {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  max-width: 500px;
-  max-height: 500px;
+  min-width: 0;
+  max-height: 560px;
   gap:10px
 }
 
@@ -642,23 +671,19 @@ body::before {
 }
 
 .upper_row{
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 20px;
+  align-items: start;
 }
 
 .events-div {
   display: flex;
   flex-direction: column;
-  margin: 0 auto;
-  flex: 1;
-  /* max-width: 550px;
-  min-width: 400px; */
   width: 100%;
-  max-height: 750px;
-  
+  min-width: 0;
+  max-height: 600px;
   gap: 10px;
-  align-self: center;
 }
 
 .events_span {
@@ -1192,16 +1217,6 @@ body::before {
     min-width: 0;
   }
 
-  /* Weather / Sights / Events wrap when too tight */
-  .upper_row {
-    flex-wrap: wrap;
-  }
-
-  .siteseeing-div,
-  .events-div {
-    max-width: 300px;
-  }
-
   /* Translate panel won't fall off-screen */
   .translate {
     width: min(550px, calc(100vw - 100px));
@@ -1228,26 +1243,12 @@ body::before {
     width: 100%;
   }
 
-  .upper_row { flex-direction: column; }
-
-  .info_panel {
-    margin: 10px;
-    padding: 10px;
-    align-items: stretch;
-  }
-
-  .events-div {
-    max-width: 100%;
-    align-self: stretch;
-    margin: 0;
-  }
-
-  .siteseeing-div {
-    max-width: 100%;
-  }
+  .upper_row { grid-template-columns: minmax(0, 1fr); }
+  .results_layout { padding: 0 10px; }
 
   .weather-div {
     width: 100%;
+    max-width: none;
   }
 
   .assistant_chat { width: min(375px, calc(100vw - 80px)); }
@@ -1298,14 +1299,13 @@ body::before {
     width: 100px;
     height: 100px;
   }
-  .info_panel{
-    flex-direction: column;
-  }
 }
 
-@media (max-width: 1000px) {
-  .info_panel{
-    flex-direction: row;
+/* Not enough room for two columns: stack flights above the info panel */
+@media (max-width: 1300px) {
+  .results_layout.has_info {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1000px;
   }
 }
 
@@ -1535,11 +1535,6 @@ body::before {
 @media (max-width: 800px) {
   .hero_title { font-size: 32px; }
   .hero_subtitle { font-size: 15px; }
-  .info_panel{
-    flex-direction: column;
-  }
-
-  
 }
 
 .features_grid {

@@ -240,7 +240,7 @@ export default function Home() {
     <>
     <Navbar username={username} page="home" />
       <PageTransition>
-        <main className="home">
+        <main className={`home${outboundFlights || loading ? " home--results" : ""}`}>
         <div className="hero">
           <h1 className="hero_title">Plan your next trip in one place</h1>
           <p className="hero_subtitle">
@@ -280,29 +280,35 @@ export default function Home() {
               </div>
             </div>
           )}
-          <div className="flight_results" ref={resultsRef}>
-            {loading && !outboundFlights && (
-              <div className="skeleton-card">
-                <div className="skeleton-line" />
-                <div className="skeleton-line short" />
+          {flightError && <div className="flight_error">{flightError}</div>}
+
+          <div className={`results_layout${outboundFlights ? " has_info" : ""}`}>
+            <div className="flight_results" ref={resultsRef}>
+              {loading && !outboundFlights && (
+                <div className="skeleton-card">
+                  <div className="skeleton-line" />
+                  <div className="skeleton-line short" />
+                </div>
+              )}
+              <FlightCard title="Outbound flights" flights={outboundFlights} />
+              <FlightCard title="Return flights" flights={returnFlights} />
+            </div>
+
+            {outboundFlights && (
+              <div className="info_panel">
+                <div className="upper_row">
+                  <WeatherSection weather={weather} weatherLoading={weatherLoading} />
+                  <SitesSection sites={sites} sitesLoading={sitesLoading} />
+                </div>
               </div>
             )}
-            <FlightCard title="Outbound flights" flights={outboundFlights} />
-            <FlightCard title="Return flights" flights={returnFlights} />
-          </div>
-  
-          {flightError && <div className="flight_error">{flightError}</div>}
-  
-          {outboundFlights && (
-            <div className="info_panel">
-              <div className="upper_row">
-                <WeatherSection weather={weather} weatherLoading={weatherLoading} />
-                <SitesSection sites={sites} sitesLoading={sitesLoading} />
+
+            {outboundFlights && (
+              <div className="events_row">
+                <EventsSection events={events} eventsLoading={eventsLoading} />
               </div>
-              
-              <EventsSection events={events} eventsLoading={eventsLoading} />
-            </div>
-          )}
+            )}
+          </div>
         </main>
       </PageTransition>
             
