@@ -74,7 +74,7 @@ export default function Home() {
     const token = localStorage.getItem("token");
     const res = await fetch(`/api/flights/search?q=${encodeURIComponent(query)}`,
     {headers:{Authorization:`Bearer ${token}`}});
-    if (res.status === 401) return handleUnauthorized;
+    if (res.status === 401) return handleUnauthorized();
 
     if (!res.ok) return setter([]);
     setter(await res.json());
@@ -95,15 +95,19 @@ export default function Home() {
       DateofReturn = returndate;
     }
     
-    const res = await fetch(`/api/event/${to}/${date}/${DateofReturn}`,{
-      headers:{Authorization:`Bearer ${token}`}});
-    
-    if (res.status === 401) return handleUnauthorized;
-    if (!res.ok) return;
-    const data = await res.json();
-    
-    SetEventLoading(false);
-    SetEvents(data);
+    try {
+      const res = await fetch(`/api/event/${to}/${date}/${DateofReturn}`,{
+        headers:{Authorization:`Bearer ${token}`}});
+
+      if (res.status === 401) return handleUnauthorized();
+      if (!res.ok) return SetEvents([]);
+      SetEvents(await res.json());
+    } catch (err) {
+      console.log(err);
+      SetEvents([]);
+    } finally {
+      SetEventLoading(false);
+    }
   }
 
   // Fetch the weather given a country
@@ -143,20 +147,29 @@ export default function Home() {
     const endDate = desiredEnd > maxForecast ? maxForecast : desiredEnd;
     const return_date = endDate.toISOString().slice(0, 10);
     
-    const res = await fetch(
-      `/api/weather/searchweather/${encodeURIComponent(to)}/${encodeURIComponent(date)}/${encodeURIComponent(return_date)}`,{
-      headers:{Authorization:`Bearer ${token}`}});
-    
-    if (res.status === 401) return handleUnauthorized;
-    if (!res.ok) return;
-    
-    const data = await res.json();
-    if(desiredEnd > maxForecast ){
-      data.notice = "Forecast clamped to 14 days from today";
+    try {
+      const res = await fetch(
+        `/api/weather/searchweather/${encodeURIComponent(to)}/${encodeURIComponent(date)}/${encodeURIComponent(return_date)}`,{
+        headers:{Authorization:`Bearer ${token}`}});
+
+      if (res.status === 401) return handleUnauthorized();
+      if (!res.ok) {
+        setWeather({ error: "Weather forecast is unavailable right now" });
+        return;
+      }
+
+      const data = await res.json();
+      if(desiredEnd > maxForecast ){
+        data.notice = "Forecast clamped to 14 days from today";
+      }
+      setWeather(data);
+    } catch (err) {
+      console.log(err);
+      setWeather({ error: "Weather forecast is unavailable right now" });
+    } finally {
+      setWeatherLoading(false);
     }
-    setWeatherLoading(false);
-    setWeather(data);
-    
+
   }
 
   // Fetch the sites given a country
@@ -164,17 +177,17 @@ export default function Home() {
     const token = localStorage.getItem("token");
     setSitesLoading(true);
     
-    const res = await fetch(`/api/siteseeing/${encodeURIComponent(to)}`,
-    {headers:{Authorization:`Bearer ${token}`}});
-    
-    if (res.status === 401) return handleUnauthorized;
-    if(!res.ok){
+    try {
+      const res = await fetch(`/api/siteseeing/${encodeURIComponent(to)}`,
+      {headers:{Authorization:`Bearer ${token}`}});
+
+      if (res.status === 401) return handleUnauthorized();
+      if (res.ok) setSites(await res.json());
+    } catch (err) {
+      console.log(err);
+    } finally {
       setSitesLoading(false);
-      return;
     }
-    const data = await res.json();
-    setSitesLoading(false);
-    setSites(data);
   }
 
 
@@ -188,6 +201,7 @@ export default function Home() {
       setFlightError("");
       setWeather(null);
       setSites([]);
+      SetEvents([]);
       const token = localStorage.getItem("token");
 
       if (!from || !to || !date) {
@@ -206,7 +220,7 @@ export default function Home() {
       const outRes = await fetch(`/api/flights?from=${from}&to=${to}&date=${date}`,{
         headers:{Authorization:`Bearer ${token}`}});
       const outData = await outRes.json();
-      if (outRes.status === 401) return handleUnauthorized;
+      if (outRes.status === 401) return handleUnauthorized();
       if (!outRes.ok) {
         setFlightError((outData.message).replace("flights","results"));
         return;
@@ -290,8 +304,8 @@ export default function Home() {
                   <div className="skeleton-line short" />
                 </div>
               )}
-              <FlightCard title="Outbound flights" flights={outboundFlights} />
-              <FlightCard title="Return flights" flights={returnFlights} />
+              <FlightCard title="Outbound flights" flights={outboundFlights} direction="outbound" />
+              <FlightCard title="Return flights" flights={returnFlights} direction="return" />
             </div>
 
             {outboundFlights && (
@@ -300,11 +314,6 @@ export default function Home() {
                   <WeatherSection weather={weather} weatherLoading={weatherLoading} />
                   <SitesSection sites={sites} sitesLoading={sitesLoading} />
                 </div>
-              </div>
-            )}
-
-            {outboundFlights && (
-              <div className="events_row">
                 <EventsSection events={events} eventsLoading={eventsLoading} />
               </div>
             )}

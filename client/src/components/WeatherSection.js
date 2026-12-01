@@ -1,9 +1,10 @@
 import {weatherText} from "./constants.js";
+import { MdWbSunny } from "react-icons/md";
 
 export default function WeatherSection({ weather,weatherLoading }) {
     return (
         <div className="weather-section">
-            <span className="weather_span">Weather forecast</span>
+            <h2 className="section_title"><MdWbSunny className="section_icon" />Weather forecast</h2>
             <div className="weather-div">
             
             {weather?.error && <div className="weather-error">{weather.error}</div>}

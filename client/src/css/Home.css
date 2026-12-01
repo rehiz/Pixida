@@ -183,7 +183,6 @@ body::before {
 
 .flight-card:hover {
   box-shadow: 0 4px 16px rgba(30, 58, 95, 0.1);
-  transform: translateY(-2px);
 }
 
 .flight-left {
@@ -226,20 +225,8 @@ body::before {
   font-weight: 600;
 }
 
-.flight-route {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding-bottom: 1px;
-}
 
-.airport-from,
-.airport-to {
-  font-size: 13px;
-  font-weight: 450;
-  color: var(--text-muted);
-}
+
 
 .leg-airline {
   color: var(--primary);
@@ -293,14 +280,7 @@ body::before {
   height: 20px;
 }
 
-.outbound-title {
-  display: block;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 8px;
-  text-align: left;
-}
+
 
 .flight_error {
   text-align: center;
@@ -408,14 +388,37 @@ body::before {
   max-width: 1500px;
 }
 
-/* Events: own row under flights + info, centered across the page */
-.events_row {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: 100%;
-  max-width: 900px;
-  min-width: 0;
+/* Two-column results: the info panel sets the row height and the flights
+   column scrolls inside it instead of stretching the page.
+   contain: size stops the flight list from adding to the row height. */
+.results_layout.has_info .flight_results {
+  align-self: stretch;
+  contain: size;
+  min-height: 480px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 8px 4px 4px;
 }
+
+/* Title, route and sort chips stay pinned while the flight cards scroll.
+   top: -4px cancels the scroller's top padding so the header sits flush. */
+.results_layout.has_info .flights-head {
+  position: sticky;
+  top: -4px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: -4px -8px 0 -4px;
+  padding: 10px 12px 12px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+
 
 /* Shrink the hero once results are on screen so they start higher */
 .home--results .hero {
@@ -433,18 +436,12 @@ body::before {
   min-width: 0;
 }
 
-.weather_span {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-  align-self: center;
-  margin-bottom: 0px;
-}
+
 .weather-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 20px;
+  align-items: flex-start;
+  gap: 10px;
   margin-top: 0px;
 }
 
@@ -523,6 +520,7 @@ body::before {
 }
 
 
+.flight_results::-webkit-scrollbar,
 .sites-list::-webkit-scrollbar,
 .events-list::-webkit-scrollbar,
 .suggestions::-webkit-scrollbar,
@@ -530,6 +528,7 @@ body::before {
   width: 6px;
 }
 
+.flight_results::-webkit-scrollbar-thumb,
 .sites-list::-webkit-scrollbar-thumb,
 .events-list::-webkit-scrollbar-thumb,
 .suggestions::-webkit-scrollbar-thumb,
@@ -538,6 +537,7 @@ body::before {
   border-radius: 8px;
 }
 
+.flight_results::-webkit-scrollbar-thumb:hover,
 .sites-list::-webkit-scrollbar-thumb:hover,
 .events-list::-webkit-scrollbar-thumb:hover,
 .suggestions::-webkit-scrollbar-thumb:hover,
@@ -554,14 +554,7 @@ body::before {
   gap:10px
 }
 
-.sites_span {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 10px;
-  flex-shrink: 0;
-  text-align: center;
-}
+
 
 .sites-list {
   display: flex;
@@ -686,14 +679,7 @@ body::before {
   gap: 10px;
 }
 
-.events_span {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 10px;
-  flex-shrink: 0;
-  text-align: center;
-}
+
 
 .events-list {
   display: flex;
@@ -1307,6 +1293,13 @@ body::before {
     grid-template-columns: minmax(0, 1fr);
     max-width: 1000px;
   }
+
+  /* Stacked: no column to match, so cap the list at the viewport height */
+  .results_layout.has_info .flight_results {
+    contain: none;
+    min-height: 0;
+    max-height: 80vh;
+  }
 }
 
 .Chat-div {
@@ -1698,3 +1691,140 @@ body::before {
 }
 
 
+
+/* Shared section headings (flights, weather, sights, events) */
+.section_header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.section_title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: left;
+}
+
+.section_header .section_title { margin-bottom: 0; }
+
+.section_icon {
+  font-size: 22px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.flights-route {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.flights-date {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Sort / filter chips */
+.flight-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.chip:hover { border-color: var(--primary); }
+
+.chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.flights-empty {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Leg details */
+.leg-stop { white-space: nowrap; }
+
+.day-offset {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.leg-duration,
+.leg-number {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.flight-summary .price {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.flight-summary .price small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.flight-summary .price--na {
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.book_btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.book_btn:hover { background: var(--primary-dark); }
+
+.show_more_btn {
+  align-self: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.show_more_btn:hover { background: var(--primary-tint); }

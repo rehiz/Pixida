@@ -6,26 +6,23 @@ import {
 export default function EventsSection({ events,eventsLoading }) {
     return(
         <>
+        <div className="events-div">
+          <h2 className="section_title"><MdConfirmationNumber className="section_icon" />Events during your stay</h2>
         {eventsLoading && (
             <div className="skeleton-card">
               <div className="skeleton-line" />
               <div className="skeleton-line short" />
             </div>
           )}
-        
+
         {!eventsLoading && events.length === 0 && (
-          <div className="events-div">
-            <span className="events_span">Events during your stay</span>
             <div className="empty_state">
               <MdConfirmationNumber className="empty_icon" />
               <div>No events found for these dates</div>
               <small>Try a larger city or a wider date range</small>
             </div>
-          </div>
         )}
-        {events.length > 0 && (
-        <div className="events-div">
-          <span className="events_span">Events during your stay</span>
+        {!eventsLoading && events.length > 0 && (
           <div className="events-list">
             {(() => {
               const groupedEvents = events.reduce((acc, e) => {
@@ -67,8 +64,8 @@ export default function EventsSection({ events,eventsLoading }) {
               });
             })()}
           </div>
-        </div>
       )}
+        </div>
       </>
     );
 }
