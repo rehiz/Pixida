@@ -1,24 +1,102 @@
-import { useState,useEffect,useRef } from "react";
+import { useState, useEffect } from "react";
 import "../css/Home.css";
+import "../css/Widgets.css";
 import { getMe } from "../api.js";
-import Navbar from "../components/Navbar.js"
-import  SearchForm  from "../components/SearchForm.js";
-import FlightCard from "../components/FlightCard.js";
+import Navbar from "../components/Navbar.js";
+import SearchForm from "../components/SearchForm.js";
+import FlightsPanel, { cheapestPrice } from "../components/FlightsPanel.js";
 import WeatherSection from "../components/WeatherSection.js";
-import SitesSection from "../components/SitesSection.js"
+import SitesSection from "../components/SitesSection.js";
 import EventsSection from "../components/EventsSection.js";
 import TranslateWidget from "../components/TranslateWidget.js";
 import AiWidget from "../components/AiWidget.js";
 import PageTransition from "../components/PageTransition.js";
-import ChatWidget from "../components/ChatWidget.js"
+import ChatWidget from "../components/ChatWidget.js";
 import {
   MdFlightTakeoff,
   MdWbSunny,
   MdLocationCity,
   MdConfirmationNumber,
+  MdArrowForward,
+  MdErrorOutline,
+  MdNightsStay,
+  MdThermostat,
+  MdSell,
 } from "react-icons/md";
 
+const FEATURES = [
+  { icon: MdFlightTakeoff, title: "Flights", desc: "Compare fares across airlines" },
+  { icon: MdWbSunny, title: "Weather", desc: "Forecast for up to 14 days" },
+  { icon: MdLocationCity, title: "Sights", desc: "Must-visit places nearby" },
+  { icon: MdConfirmationNumber, title: "Events", desc: "Concerts, games and shows" },
+];
 
+const POPULAR = [
+  { city: "Rome", code: "FCO" },
+  { city: "Paris", code: "CDG" },
+  { city: "London", code: "LHR" },
+  { city: "Barcelona", code: "BCN" },
+  { city: "Amsterdam", code: "AMS" },
+];
+
+// "2026-12-12" -> "Sat 12 Dec"
+function formatDay(date) {
+  return new Date(date + "T00:00").toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
+
+function TripSummary({ trip, outbound, returnFlights, weather }) {
+  const airports = outbound?.airports?.[0];
+  const fromCity = airports?.departure?.[0]?.city || trip.from;
+  const toCity = airports?.arrival?.[0]?.city || trip.to;
+  const nights = trip.returndate
+    ? Math.round((new Date(trip.returndate) - new Date(trip.date)) / 86400000)
+    : null;
+
+  const outPrice = cheapestPrice(outbound);
+  const retPrice = cheapestPrice(returnFlights);
+  const total = outPrice != null && (!trip.returndate || retPrice != null)
+    ? outPrice + (retPrice || 0)
+    : null;
+
+  const daily = weather?.daily;
+  const lo = daily ? Math.round(Math.min(...daily.temperature_2m_min)) : null;
+  const hi = daily ? Math.round(Math.max(...daily.temperature_2m_max)) : null;
+
+  return (
+    <div className="trip_summary">
+      <div className="trip_route">
+        <span className="trip_city">{fromCity}</span>
+        <MdArrowForward className="trip_arrow" />
+        <span className="trip_city">{toCity}</span>
+        <span className="trip_dates">
+          {formatDay(trip.date)}
+          {trip.returndate ? ` – ${formatDay(trip.returndate)}` : " · One way"}
+        </span>
+      </div>
+      <div className="trip_stats">
+        {nights != null && (
+          <span className="trip_stat">
+            <MdNightsStay /> {nights} night{nights === 1 ? "" : "s"}
+          </span>
+        )}
+        {hi != null && (
+          <span className="trip_stat">
+            <MdThermostat /> {lo}° – {hi}°
+          </span>
+        )}
+        {total != null && (
+          <span className="trip_stat trip_stat--price">
+            <MdSell /> {trip.returndate ? "Round trip from" : "From"} <strong>€{total}</strong>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const [from, setFrom] = useState("");
@@ -36,15 +114,17 @@ export default function Home() {
   const [weatherLoading,setWeatherLoading] = useState(false);
   const [events,SetEvents] = useState([]);
   const [eventsLoading,SetEventLoading] = useState(false);
-  const resultsRef = useRef(null);
+  const [returnError, setReturnError] = useState("");
+  // The search that produced the current results (the form can change afterwards)
+  const [trip, setTrip] = useState(null);
+  const [searchId, setSearchId] = useState(0);
 
+  const hasResults = Boolean(outboundFlights || loading);
 
-  // scroll down slightly
+  // Results are laid out to fit the screen, so bring the dashboard into view
   useEffect(() => {
-    if (outboundFlights) {
-      window.scrollBy({top: 300,behavior: "smooth" });
-    }
-  },[outboundFlights]);
+    if (hasResults) window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [hasResults]);
 
 
   // Fetch user once when loading page
@@ -202,6 +282,7 @@ export default function Home() {
       setWeather(null);
       setSites([]);
       SetEvents([]);
+      setReturnError("");
       const token = localStorage.getItem("token");
 
       if (!from || !to || !date) {
@@ -214,6 +295,8 @@ export default function Home() {
         return;
       }
 
+      setTrip({ from, to, date, returndate });
+      setSearchId((n) => n + 1);
       setLoading(true);
 
       // Outbound
@@ -236,7 +319,7 @@ export default function Home() {
           headers:{Authorization:`Bearer ${token}`}});
         const retData = await retRes.json();
         if (!retRes.ok) {
-          setFlightError(retData.message);
+          setReturnError(retData.message || "No return flights found");
           return;
         }
         setReturnFlights(retData);
@@ -250,18 +333,28 @@ export default function Home() {
 
 
 
+  const arrivalCity = outboundFlights?.airports?.[0]?.arrival?.[0]?.city;
+
   return (
     <>
-    <Navbar username={username} page="home" />
+      <Navbar username={username} page="home" />
+      <div className={`home_backdrop${hasResults ? " dim" : ""}`} aria-hidden="true" />
       <PageTransition>
-        <main className={`home${outboundFlights || loading ? " home--results" : ""}`}>
-        <div className="hero">
-          <h1 className="hero_title">Plan your next trip in one place</h1>
-          <p className="hero_subtitle">
-            Flights, weather, sights, and events,all from a single search.
-          </p>
-        </div>
-  
+        <main className={`home ${hasResults ? "home--results" : "home--landing"}`}>
+          {!hasResults && (
+            <div className="hero">
+              <span className="hero_eyebrow">
+                <MdFlightTakeoff /> Your all-in-one travel planner
+              </span>
+              <h1 className="hero_title">
+                Plan your next trip <span className="hero_accent">in one place</span>
+              </h1>
+              <p className="hero_subtitle">
+                Flights, weather, sights and events — all from a single search.
+              </p>
+            </div>
+          )}
+
           <SearchForm
             from={from} setFrom={setFrom}
             to={to} setTo={setTo}
@@ -269,59 +362,85 @@ export default function Home() {
             returndate={returndate} setreturnDate={setreturnDate}
             fetchSuggestions={fetchSuggestions}
             search={search}
+            compact={hasResults}
+            loading={loading}
           />
-          {!outboundFlights && !loading && (
-            <div className="features_grid">
-              <div className="feature">
-                <MdFlightTakeoff className="feature_icon" />
-                <div className="feature_title">Flights</div>
-                <div className="feature_desc">Compare across airlines</div>
-              </div>
-              <div className="feature">
-                <MdWbSunny className="feature_icon" />
-                <div className="feature_title">Weather</div>
-                <div className="feature_desc">14-day forecast</div>
-              </div>
-              <div className="feature">
-                <MdLocationCity className="feature_icon" />
-                <div className="feature_title">Sights</div>
-                <div className="feature_desc">Must-visit places</div>
-              </div>
-              <div className="feature">
-                <MdConfirmationNumber className="feature_icon" />
-                <div className="feature_title">Events</div>
-                <div className="feature_desc">Events at your destination </div>
-              </div>
+
+          {flightError && (
+            <div className="flight_error" role="alert">
+              <MdErrorOutline /> {flightError}
             </div>
           )}
-          {flightError && <div className="flight_error">{flightError}</div>}
 
-          <div className={`results_layout${outboundFlights ? " has_info" : ""}`}>
-            <div className="flight_results" ref={resultsRef}>
-              {loading && !outboundFlights && (
-                <div className="skeleton-card">
-                  <div className="skeleton-line" />
-                  <div className="skeleton-line short" />
-                </div>
-              )}
-              <FlightCard title="Outbound flights" flights={outboundFlights} direction="outbound" />
-              <FlightCard title="Return flights" flights={returnFlights} direction="return" />
-            </div>
-
-            {outboundFlights && (
-              <div className="info_panel">
-                <div className="upper_row">
-                  <WeatherSection weather={weather} weatherLoading={weatherLoading} />
-                  <SitesSection sites={sites} sitesLoading={sitesLoading} />
-                </div>
-                <EventsSection events={events} eventsLoading={eventsLoading} />
+          {!hasResults && (
+            <>
+              <div className="popular">
+                <span className="popular_label">Popular:</span>
+                {POPULAR.map((p) => (
+                  <button key={p.code} type="button" className="popular_chip" onClick={() => setTo(p.code)}>
+                    {p.city} <span>{p.code}</span>
+                  </button>
+                ))}
               </div>
-            )}
-          </div>
+
+              <div className="features_grid">
+                {FEATURES.map((f) => (
+                  <div key={f.title} className="feature">
+                    <span className="feature_icon_wrap">
+                      <f.icon className="feature_icon" />
+                    </span>
+                    <div className="feature_title">{f.title}</div>
+                    <div className="feature_desc">{f.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {hasResults && trip && (
+            <section className="dashboard">
+              <TripSummary
+                trip={trip}
+                outbound={outboundFlights}
+                returnFlights={returnFlights}
+                weather={weather}
+              />
+
+              <div className="dashboard_grid">
+                <FlightsPanel
+                  key={searchId}
+                  outbound={outboundFlights}
+                  returnFlights={returnFlights}
+                  returnRequested={Boolean(trip.returndate)}
+                  loading={loading}
+                  error={returnError}
+                />
+
+                <div className="dash_side">
+                  <WeatherSection
+                    weather={weather}
+                    weatherLoading={weatherLoading || (loading && !outboundFlights)}
+                    city={arrivalCity}
+                  />
+                  <div className="dash_row">
+                    <SitesSection
+                      sites={sites}
+                      sitesLoading={sitesLoading || (loading && !outboundFlights)}
+                      city={arrivalCity}
+                    />
+                    <EventsSection
+                      events={events}
+                      eventsLoading={eventsLoading || (loading && !outboundFlights)}
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
         </main>
       </PageTransition>
-            
-      <ChatWidget username={username}/>
+
+      <ChatWidget username={username} />
       <TranslateWidget />
       <AiWidget />
     </>

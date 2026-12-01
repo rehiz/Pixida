@@ -1,67 +1,103 @@
-import { FaBars } from "react-icons/fa";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaRegCompass }   from "react-icons/fa";
-export default function Navbar({username,page}) {
-    const [nav_menu, SetNavMenu] = useState(false);
-    const navigate = useNavigate();
+import { FaRegCompass, FaBars } from "react-icons/fa";
+import { MdHome, MdCalendarMonth, MdRateReview, MdLogout, MdExpandMore } from "react-icons/md";
 
-    // Logout function
-    function logout() {
-        localStorage.removeItem("chatHistory");
-        localStorage.removeItem("ReplychatHistory");
-        localStorage.removeItem("token");
-        navigate("/", { replace: true });
+const LINKS = [
+  { page: "home", label: "Home", icon: MdHome, path: "/home" },
+  { page: "calendar", label: "Calendar", icon: MdCalendarMonth, path: "/calendar" },
+  { page: "reviews", label: "Reviews", icon: MdRateReview, path: "/reviews" },
+];
+
+export default function Navbar({ username, page }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const menuRef = useRef(null);
+
+  // Close the account menu when clicking anywhere else
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onClick(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
     }
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [menuOpen]);
 
-    function navReviews(){
-        navigate("/reviews",{state:{username}});
-    }
+  function logout() {
+    localStorage.removeItem("chatHistory");
+    localStorage.removeItem("ReplychatHistory");
+    localStorage.removeItem("token");
+    navigate("/", { replace: true });
+  }
 
-    function navCalendar(){
-        navigate("/calendar",{state:{username}});
-    }
+  function go(link) {
+    setMenuOpen(false);
+    navigate(link.path, link.page === "home" ? undefined : { state: { username } });
+  }
 
-    function navHome(){
-        navigate("/home");
-    }
+  const initial = (username || "?").charAt(0).toUpperCase();
 
-    return (
-        <nav className="navbar">
-            <div className="logo">
-            <FaRegCompass/>
-            <span>Pixida</span>
-            </div>
-            <span className="welcome_span">{username}</span>
-            <div className="menu_dropdown" onMouseEnter={() => SetNavMenu(true)}
-            onMouseLeave={() => SetNavMenu(false)}>
-                <button className={`nav_btn ${nav_menu ? "open" : ""}`} aria-label="menu_dropdown" >
-                <FaBars />
+  return (
+    <nav className="navbar">
+      <button type="button" className="logo" onClick={() => go(LINKS[0])} aria-label="Pixida home">
+        <FaRegCompass />
+        <span>Pixida</span>
+      </button>
+
+      <div className="nav_links">
+        {LINKS.map((link) => (
+          <button
+            key={link.page}
+            type="button"
+            className={`nav_link${page === link.page ? " active" : ""}`}
+            onClick={() => go(link)}
+            aria-current={page === link.page ? "page" : undefined}
+          >
+            <link.icon />
+            {link.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="menu_dropdown" ref={menuRef}>
+        <button
+          type="button"
+          className={`user_chip${menuOpen ? " open" : ""}`}
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+        >
+          <span className="avatar">{initial}</span>
+          <span className="user_name">{username}</span>
+          <MdExpandMore className="chevron" />
+          <FaBars className="burger" />
+        </button>
+
+        {menuOpen && (
+          <div className="menu_items" role="menu">
+            <div className="menu_mobile_links">
+              {LINKS.map((link) => (
+                <button
+                  key={link.page}
+                  type="button"
+                  role="menuitem"
+                  className={page === link.page ? "active" : ""}
+                  onClick={() => go(link)}
+                >
+                  <link.icon />
+                  {link.label}
                 </button>
-                {nav_menu &&(
-                <div className="menu_items" onMouseEnter={() => SetNavMenu(true)}>
-                    {page !=="home" &&(
-                    <>
-                    <button className="Home-btn" onClick={navHome}>Home</button> 
-                    <div className="menu-divider" />
-                    </>)
-                    }
-                    {page !=="calendar" &&(
-                    <>
-                    <button className="calendar-btn" onClick={()=>navCalendar(username)}>Calendar</button>
-                    <div className="menu-divider" />
-                    </>)}
-        
-                    {page !== "reviews" &&( 
-                    <>
-                    <button className="reviews-btn" onClick={() => navReviews(username)}>Reviews</button> 
-                    <div className="menu-divider" />
-                    </>)
-                    }
-                    <button className="logout-btn" onClick={logout}>Logout</button>
-                </div>
-                )}
+              ))}
+              <div className="menu-divider" />
             </div>
-                
-        </nav>
-);}
+            <button type="button" role="menuitem" className="logout-btn" onClick={logout}>
+              <MdLogout />
+              Log out
+            </button>
+          </div>
+        )}
+      </div>
+    </nav>
+  );
+}
