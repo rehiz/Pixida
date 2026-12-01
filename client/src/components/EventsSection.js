@@ -1,71 +1,91 @@
-import {
-  MdConfirmationNumber,
-} from "react-icons/md";
+import { MdConfirmationNumber, MdPlace } from "react-icons/md";
 
+// Ticketmaster returns one entry per date; merge repeats of the same show at the same venue
+function groupEvents(events) {
+  const grouped = events.reduce((acc, e) => {
+    const key = e.name + (e._embedded?.venues?.[0]?.id || "");
+    if (!acc[key]) acc[key] = { ...e, dates: [] };
+    acc[key].dates.push(e.dates.start);
+    return acc;
+  }, {});
+  return Object.values(grouped).sort((a, b) =>
+    (a.dates[0]?.localDate || "").localeCompare(b.dates[0]?.localDate || "")
+  );
+}
 
-export default function EventsSection({ events,eventsLoading }) {
-    return(
-        <>
-        <div className="events-div">
-          <h2 className="section_title"><MdConfirmationNumber className="section_icon" />Events during your stay</h2>
-        {eventsLoading && (
-            <div className="skeleton-card">
-              <div className="skeleton-line" />
-              <div className="skeleton-line short" />
-            </div>
-          )}
+function dateBadge(localDate) {
+  const d = new Date(localDate + "T00:00");
+  return {
+    day: d.getDate(),
+    month: d.toLocaleDateString("en-GB", { month: "short" }),
+    weekday: d.toLocaleDateString("en-GB", { weekday: "short" }),
+  };
+}
 
-        {!eventsLoading && events.length === 0 && (
-            <div className="empty_state">
-              <MdConfirmationNumber className="empty_icon" />
-              <div>No events found for these dates</div>
-              <small>Try a larger city or a wider date range</small>
-            </div>
+export default function EventsSection({ events, eventsLoading }) {
+  const list = groupEvents(events);
+
+  return (
+    <section className="panel events-panel">
+      <header className="panel_head panel_head--row">
+        <h2 className="section_title">
+          <MdConfirmationNumber className="section_icon" />
+          Events during your stay
+        </h2>
+        {list.length > 0 && <span className="count_pill">{list.length}</span>}
+      </header>
+
+      <div className="panel_body">
+        {eventsLoading && [0, 1, 2].map((i) => <div key={i} className="event skeleton-block event--skeleton" />)}
+
+        {!eventsLoading && list.length === 0 && (
+          <div className="panel_empty">
+            <MdConfirmationNumber className="empty_icon" />
+            <div>No events found for these dates</div>
+            <small>Try a larger city or a wider date range</small>
+          </div>
         )}
-        {!eventsLoading && events.length > 0 && (
+
+        {!eventsLoading && list.length > 0 && (
           <div className="events-list">
-            {(() => {
-              const groupedEvents = events.reduce((acc, e) => {
-                const key = e.name + (e._embedded?.venues?.[0]?.id || "");
-                if (!acc[key]) acc[key] = { ...e, dates: [] };
-                acc[key].dates.push(e.dates.start);
-                return acc;
-              }, {});
-              const eventList = Object.values(groupedEvents);
+            {list.map((e) => {
+              const img = e.images?.find((i) => i.ratio === "16_9" && i.width > 500)?.url || e.images?.[0]?.url;
+              const venue = e._embedded?.venues?.[0];
+              const genre = e.classifications?.[0]?.genre?.name;
+              const first = e.dates[0];
+              const badge = dateBadge(first.localDate);
+              const more = e.dates.length - 1;
 
-              return eventList.map((e) => {
-                const img = e.images?.find((i) => i.ratio === "16_9" && i.width > 500)?.url || e.images?.[0]?.url;
-                const venue = e._embedded?.venues?.[0];
-                const genre = e.classifications?.[0]?.genre?.name;
-
-                let dateText;
-                if (e.dates.length === 1) {
-                  const d = e.dates[0];
-                  dateText = d.localDate + (d.localTime ? " " + d.localTime.slice(0, 5) : "");
-                } else {
-                  dateText = e.dates.length + " dates available";
-                }
-                return (
-                  <a key={e.id} href={e.url} target="_blank" rel="noopener noreferrer" className="event">
-                    {img && <img src={img} alt="" className="event-image" loading="lazy" />}
-                    <div className="event-info">
-                      <span className="event-name">{e.name}</span>
-                      <span className="event-date">{dateText}</span>
-                      {e.dates.length > 1 && (
-                        <span className="event-dates-list">
-                          {e.dates.map(d => d.localDate).join(", ")}
+              return (
+                <a key={e.id} href={e.url} target="_blank" rel="noopener noreferrer" className="event">
+                  <div className="event-date-badge">
+                    <span className="edb-month">{badge.month}</span>
+                    <span className="edb-day">{badge.day}</span>
+                    <span className="edb-weekday">{badge.weekday}</span>
+                  </div>
+                  <div className="event-info">
+                    <span className="event-name">{e.name}</span>
+                    <span className="event-venue">
+                      <MdPlace />
+                      {[venue?.name, venue?.city?.name].filter(Boolean).join(", ")}
+                    </span>
+                    <span className="event-tags">
+                      {first.localTime && <span className="event-tag">{first.localTime.slice(0, 5)}</span>}
+                      {genre && genre !== "Undefined" && <span className="event-tag event-tag--genre">{genre}</span>}
+                      {more > 0 && (
+                        <span className="event-tag" title={e.dates.map((d) => d.localDate).join(", ")}>
+                          +{more} more date{more > 1 ? "s" : ""}
                         </span>
                       )}
-                      <span className="event-venue">{venue?.name}, {venue?.city?.name}</span>
-                      {genre && <span className="event-genre">{genre}</span>}
-                    </div>
-                  </a>
-                );
-              });
-            })()}
+                    </span>
+                  </div>
+                  {img && <img src={img} alt="" className="event-image" loading="lazy" />}
+                </a>
+              );
+            })}
           </div>
-      )}
-        </div>
-      </>
-    );
+        )}
+      </div>
+    </section>
+  );
 }
