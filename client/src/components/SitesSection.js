@@ -1,7 +1,9 @@
+import { MdLocationCity } from "react-icons/md";
+
 export default function SitesSection({sites,sitesLoading}){
     return(
         <div className="siteseeing-div">
-      <span className="sites_span">Must-visit locations</span>
+      <h2 className="section_title"><MdLocationCity className="section_icon" />Must-visit locations</h2>
       {sitesLoading && (
         <div className="skeleton-card">
           <div className="skeleton-line" />
