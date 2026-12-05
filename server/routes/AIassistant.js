@@ -7,7 +7,7 @@ const router = express.Router();
 const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 // The chat widget shows plain text, so drop markdown the model may still produce
-function toPlainText(text) {
+export function toPlainText(text) {
   return text
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/__(.+?)__/g, "$1")

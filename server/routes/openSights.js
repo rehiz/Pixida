@@ -19,7 +19,7 @@ const SPARQL_TIMEOUT_MS = 30000;   // runs in the background, so it can take its
 const WIKI_TIMEOUT_MS = 10000;
 
 // Words that mark something worth visiting (matched against Wikidata types / Wikipedia descriptions)
-const SIGHT_WORDS = new RegExp(
+export const SIGHT_WORDS = new RegExp(
   [
     "museum", "gallery", "church", "cathedral", "basilica", "chapel", "abbey", "monastery", "convent",
     "synagogue", "mosque", "temple", "shrine", "palace", "castle", "fort\\b", "fortress", "citadel",
@@ -56,7 +56,7 @@ function chunk(list, size) {
   return out;
 }
 
-function distanceKm(a, b) {
+export function distanceKm(a, b) {
   const rad = (d) => (d * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat);
   const dLon = rad(b.lon - a.lon);
@@ -65,7 +65,7 @@ function distanceKm(a, b) {
 }
 
 // Map a popularity score onto the 3–7 "rate" scale the client turns into 2–5 stars
-function rateFor(score, top) {
+export function rateFor(score, top) {
   return String(Math.round(3 + 4 * Math.sqrt(score / (top || 1))));
 }
 
