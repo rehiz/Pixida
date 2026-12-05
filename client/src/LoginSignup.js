@@ -2,7 +2,6 @@ import { FiCompass } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 import "./css/App.css";
-import { MdFlightTakeoff, MdLocationOn, MdPublic, MdBeachAccess } from "react-icons/md";
 
 
 const API_URL = "/api/users";
