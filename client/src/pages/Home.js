@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "../css/Home.css";
 import "../css/Widgets.css";
-import { getMe } from "../api.js";
+import { useCurrentUser } from "../ProtectedRoute.js";
 import Navbar from "../components/Navbar.js";
 import SearchForm from "../components/SearchForm.js";
 import FlightsPanel, { cheapestPrice } from "../components/FlightsPanel.js";
@@ -111,7 +111,7 @@ export default function Home() {
   const [flightError, setFlightError] = useState("");
   const [loading, setLoading] = useState(false);
   const [weather,setWeather] = useState("");
-  const [username, setUsername] = useState("");
+  const { username } = useCurrentUser();
   const [sites,setSites] = useState([]);
   const [sitesLoading, setSitesLoading] = useState(false);
   const [weatherLoading,setWeatherLoading] = useState(false);
@@ -129,21 +129,6 @@ export default function Home() {
     if (hasResults) window.scrollTo({ top: 0, behavior: "smooth" });
   }, [hasResults]);
 
-
-  // Fetch user once when loading page
-  useEffect(() => {
-    async function fetchUser() {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-      try {
-        const user = await getMe(token);
-        setUsername(user.username);
-      } catch (err) {
-        console.log(err.message);
-      }
-    }
-    fetchUser();
-  },[]);
 
   // Handle expired token
   function handleUnauthorized() {

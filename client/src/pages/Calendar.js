@@ -1,5 +1,5 @@
 import Navbar from "../components/Navbar.js"
-import { useLocation } from "react-router-dom";
+import { useCurrentUser } from "../ProtectedRoute.js";
 import { useState,useEffect } from "react";
 import PageTransition from "../components/PageTransition.js";
 import "../css/Calendar.css"
@@ -10,8 +10,7 @@ const MONTHS = ["January","February","March","April","May","June",
                  "July","August","September","October","November","December"];
 
 export default function Calendar(){
-    const location = useLocation();
-    const username = location.state.username;
+    const { username } = useCurrentUser();
     const today = new Date();
     const [year,setYear] = useState(today.getFullYear());
     const [month,setMonth] = useState(today.getMonth());

@@ -33,7 +33,7 @@ export default function Navbar({ username, page }) {
 
   function go(link) {
     setMenuOpen(false);
-    navigate(link.path, link.page === "home" ? undefined : { state: { username } });
+    navigate(link.path);
   }
 
   const initial = (username || "?").charAt(0).toUpperCase();

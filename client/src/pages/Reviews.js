@@ -1,5 +1,4 @@
 import Navbar from "../components/Navbar.js";
-import { useLocation } from "react-router-dom";
 import "../css/Reviews.css";
 import { COUNTRIES } from "../components/constants.js";
 import { useState, useEffect, useCallback } from "react";
@@ -7,11 +6,12 @@ import Select from "react-select";
 import AsyncSelect from "react-select/async";
 import { Rating } from "react-simple-star-rating";
 import PageTransition from "../components/PageTransition.js";
-import { getMe } from "../api.js";
+import { useCurrentUser } from "../ProtectedRoute.js";
 
 export default function Reviews() {
-  const location = useLocation();
-  const username = location.state.username;
+  const user = useCurrentUser();
+  const username = user.username;
+  const isAdmin = user.role === "admin";
 
   const [country,setCountry] = useState(null);  // { value: "GR", label: "Greece" }
   const [city,setCity] = useState(null);        // { value: "Athens", label: "Athens" }
@@ -20,22 +20,6 @@ export default function Reviews() {
   const [error,setError] = useState("");
   const [loaderror,setLoadError] = useState("");
   const [reviews,setReviews] = useState([]);
-  const [isAdmin,setIsAdmin] = useState(false);
-
-  // Fetch logged-in user to determine admin status
-  useEffect(() => {
-    async function fetchUser() {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-      try {
-        const user = await getMe(token);
-        setIsAdmin(user.role === "admin");
-      } catch (err) {
-        console.log(err.message);
-      }
-    }
-    fetchUser();
-  },[]);
 
   const countryOptions = COUNTRIES.map(c => ({ value: c.code, label: c.name }));
 

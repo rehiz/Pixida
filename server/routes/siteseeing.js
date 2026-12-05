@@ -106,7 +106,7 @@ router.get("/:code",protect,async (req, res) => {
 
   let sights = [];
   let better = null;
-  if (Date.now() > openTripMapDownUntil) {
+  if (process.env.OTM_KEY && Date.now() > openTripMapDownUntil) {
     try {
       sights = await openTripMapSights(info);
     } catch (err) {
