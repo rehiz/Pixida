@@ -24,6 +24,9 @@ import {
   MdSell,
 } from "react-icons/md";
 
+// Destination chat is switched off for now; set to true to bring it back
+const SHOW_DESTINATION_CHAT = false;
+
 const FEATURES = [
   { icon: MdFlightTakeoff, title: "Flights", desc: "Compare fares across airlines" },
   { icon: MdWbSunny, title: "Weather", desc: "Forecast for up to 14 days" },
@@ -299,6 +302,10 @@ export default function Home() {
       setSearchId((n) => n + 1);
       setLoading(true);
 
+      // Destination info doesn't depend on the flights, so load it alongside them
+      fetchWeather();
+      fetchSiteseeing();
+
       // Outbound
       const outRes = await fetch(`/api/flights?from=${from}&to=${to}&date=${date}`,{
         headers:{Authorization:`Bearer ${token}`}});
@@ -310,8 +317,6 @@ export default function Home() {
       }
       setOutboundFlights(outData);
       setLoading(false);  
-      fetchWeather();
-      fetchSiteseeing();
 
       // Return
       if (returndate) {
@@ -440,7 +445,7 @@ export default function Home() {
         </main>
       </PageTransition>
 
-      <ChatWidget username={username} />
+      {SHOW_DESTINATION_CHAT && <ChatWidget username={username} />}
       <TranslateWidget />
       <AiWidget />
     </>
