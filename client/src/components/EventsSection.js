@@ -1,13 +1,16 @@
 import { MdConfirmationNumber, MdPlace } from "react-icons/md";
 
-// Ticketmaster returns one entry per date; merge repeats of the same show at the same venue
-function groupEvents(events) {
+// Ticketmaster returns one entry per date, sorted by relevance; merge repeats of the
+// same show at the same venue and list everything by its first date
+export function groupEvents(events) {
   const grouped = events.reduce((acc, e) => {
     const key = e.name + (e._embedded?.venues?.[0]?.id || "");
     if (!acc[key]) acc[key] = { ...e, dates: [] };
     acc[key].dates.push(e.dates.start);
     return acc;
   }, {});
+  const byDate = (a, b) => (a?.localDate || "").localeCompare(b?.localDate || "");
+  Object.values(grouped).forEach((g) => g.dates.sort(byDate));
   return Object.values(grouped).sort((a, b) =>
     (a.dates[0]?.localDate || "").localeCompare(b.dates[0]?.localDate || "")
   );
