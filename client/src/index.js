@@ -5,6 +5,9 @@ import App from "./pages/App";
 import reportWebVitals from "./reportWebVitals";
 import { BrowserRouter } from "react-router-dom";
 
+// Older versions kept the login token here
+localStorage.removeItem("token");
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 root.render(

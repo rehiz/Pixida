@@ -20,9 +20,15 @@ test("airport autocomplete returns at most 10 results", async () => {
   assert.ok((await res.json()).length <= 10);
 });
 
+test("flight search needs a login and rejects extra API parameters", async () => {
+  assert.equal((await api.request("/api/flights?from=ATH&to=FCO&date=2026-12-14")).status, 401);
+  const injected = await api.request("/api/flights?from=ATH%26engine%3Dx&to=FCO&date=2026-12-14", { user: USERS.alice });
+  assert.equal(injected.status, 400);
+});
+
 test("flight search validates its parameters", async () => {
-  assert.equal((await api.request("/api/flights?from=ATH&to=FCO")).status, 400);
-  assert.equal((await api.request("/api/flights?from=ATH&to=FCO&date=14-12-2026")).status, 400);
+  assert.equal((await api.request("/api/flights?from=ATH&to=FCO", { user: USERS.alice })).status, 400);
+  assert.equal((await api.request("/api/flights?from=ATH&to=FCO&date=14-12-2026", { user: USERS.alice })).status, 400);
 });
 
 test("sights reject malformed and unknown airport codes", async () => {

@@ -22,6 +22,11 @@ const userSchema = new mongoose.Schema({
         required:true,
         enum: ["user","admin"], 
         default: "user" 
+    },
+    // Raised on logout, which makes every token issued before it invalid
+    tokenVersion:{
+        type:Number,
+        default:0
     }
 
 },{timestamps:true});

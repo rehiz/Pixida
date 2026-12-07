@@ -40,15 +40,15 @@ React SPA  ──/api──▶  Express server  ──▶  MongoDB (users, notes
  served by Express)                          sights, events, AI, translation)
 ```
 
-- **API keys stay on the server.** The browser only talks to `/api/*` with a JWT, and the Express routes call the external services.
+- **API keys stay on the server.** The browser only talks to `/api/*` with a JWT in an HttpOnly cookie, and the Express routes call the external services.
 - **Requests run in parallel.** One search starts the weather, sights, events and flight requests at the same time, and each panel shows its own loading skeleton.
 - **Sights survive API outages.** The app first tries OpenTripMap if a key is configured. If that returns nothing, it falls back to Wikipedia: a nearby search ranked by 30-day page views. Separately, a slower Wikidata query runs in the background and replaces the cached list when it succeeds. Results are cached on disk for 24 hours, and Wikimedia rate limits (`429` / `Retry-After`) are respected.
-- **Logins survive a page refresh.** A `ProtectedRoute` checks the token with `/api/users/me` and shares the logged-in user with every page through React context, so deep links and refreshes keep working.
+- **Logins survive a page refresh.** A `ProtectedRoute` checks the login cookie with `/api/users/me` and shares the logged-in user with every page through React context, so deep links and refreshes keep working.
 
 ## Project structure
 
 ```
-client/                 React app (Create React App)
+client/                 React app (Vite)
   src/pages/            Home, Calendar, Reviews
   src/components/       Navbar, SearchForm, FlightsPanel, Weather/Sites/Events sections, widgets
   src/css/              Page and widget styles

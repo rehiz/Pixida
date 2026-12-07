@@ -181,16 +181,13 @@ export default function Home() {
 
   // Handle expired token
   function handleUnauthorized() {
-    localStorage.removeItem("token");
     window.location.href = "/";
   }
 
   // Fetch country suggestions based on written text
   async function fetchSuggestions(query,setter) {
     if (!query) return setter([]);
-    const token = localStorage.getItem("token");
-    const res = await fetch(`/api/flights/search?q=${encodeURIComponent(query)}`,
-    {headers:{Authorization:`Bearer ${token}`}});
+    const res = await fetch(`/api/flights/search?q=${encodeURIComponent(query)}`);
     if (res.status === 401) return handleUnauthorized();
 
     if (!res.ok) return setter([]);
@@ -201,7 +198,6 @@ export default function Home() {
   async function fetchEvent(){
     
     SetEventLoading(true);
-    const token = localStorage.getItem("token");
     let DateofReturn = new Date(date);
     // Return date wasnt picked,7 day worth info 
     if (!returndate) {
@@ -213,8 +209,7 @@ export default function Home() {
     }
     
     try {
-      const res = await fetch(`/api/event/${to}/${date}/${DateofReturn}`,{
-        headers:{Authorization:`Bearer ${token}`}});
+      const res = await fetch(`/api/event/${to}/${date}/${DateofReturn}`);
 
       if (res.status === 401) return handleUnauthorized();
       if (!res.ok) return SetEvents([]);
@@ -237,7 +232,6 @@ export default function Home() {
     const today = new Date();
     const d = new Date(date);
     const daysAway = (d - today) / (1000 * 60 * 60 * 24);
-    const token = localStorage.getItem("token");
   
     if (daysAway > 14) {
       setWeather({ error: "Cannot predict weather more than 14 days away" });
@@ -266,8 +260,7 @@ export default function Home() {
     
     try {
       const res = await fetch(
-        `/api/weather/searchweather/${encodeURIComponent(to)}/${encodeURIComponent(date)}/${encodeURIComponent(return_date)}`,{
-        headers:{Authorization:`Bearer ${token}`}});
+        `/api/weather/searchweather/${encodeURIComponent(to)}/${encodeURIComponent(date)}/${encodeURIComponent(return_date)}`);
 
       if (res.status === 401) return handleUnauthorized();
       if (!res.ok) {
@@ -291,12 +284,10 @@ export default function Home() {
 
   // Fetch the sites given a country
   async function fetchSiteseeing(){
-    const token = localStorage.getItem("token");
     setSitesLoading(true);
     
     try {
-      const res = await fetch(`/api/siteseeing/${encodeURIComponent(to)}`,
-      {headers:{Authorization:`Bearer ${token}`}});
+      const res = await fetch(`/api/siteseeing/${encodeURIComponent(to)}`);
 
       if (res.status === 401) return handleUnauthorized();
       if (res.ok) setSites(await res.json());
@@ -320,7 +311,6 @@ export default function Home() {
       setSites([]);
       SetEvents([]);
       setReturnError("");
-      const token = localStorage.getItem("token");
 
       if (!from || !to || !date) {
         setFlightError("Please fill in From, To, and Date");
@@ -341,8 +331,7 @@ export default function Home() {
       fetchSiteseeing();
 
       // Outbound
-      const outRes = await fetch(`/api/flights?from=${from}&to=${to}&date=${date}`,{
-        headers:{Authorization:`Bearer ${token}`}});
+      const outRes = await fetch(`/api/flights?from=${from}&to=${to}&date=${date}`);
       const outData = await outRes.json();
       if (outRes.status === 401) return handleUnauthorized();
       if (!outRes.ok) {
@@ -354,8 +343,7 @@ export default function Home() {
 
       // Return
       if (returndate) {
-        const retRes = await fetch(`/api/flights?from=${to}&to=${from}&date=${returndate}`,{
-          headers:{Authorization:`Bearer ${token}`}});
+        const retRes = await fetch(`/api/flights?from=${to}&to=${from}&date=${returndate}`);
         const retData = await retRes.json();
         if (!retRes.ok) {
           setReturnError(retData.message || "No return flights found");

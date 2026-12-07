@@ -22,9 +22,19 @@ const reviewSchema = new mongoose.Schema({
         required:true
     }
 
-},{timestamps:true});
+},{
+    timestamps:true,
+    // Never send author ids to other users
+    toJSON: { transform: (doc, ret) => { delete ret.user; } }
+});
+
+// One review per place
+reviewSchema.index({ user: 1, country: 1, city: 1 }, { unique: true });
 
 
 const Review = mongoose.model("Review",reviewSchema);
+
+// An index can't be built over existing duplicates; say so instead of failing silently
+Review.on("index", (err) => err && console.error("Reviews index:", err.message));
 
 export default Review;

@@ -8,6 +8,8 @@ import { Rating } from "react-simple-star-rating";
 import PageTransition from "../components/PageTransition.js";
 import { useCurrentUser } from "../ProtectedRoute.js";
 
+const PAGE_SIZE = 50;   // same as the server
+
 export default function Reviews() {
   const user = useCurrentUser();
   const username = user.username;
@@ -19,6 +21,7 @@ export default function Reviews() {
   const [reviewText,setReviewText] = useState("");
   const [error,setError] = useState("");
   const [loaderror,setLoadError] = useState("");
+  const [hasMore,setHasMore] = useState(false);
   const [reviews,setReviews] = useState(null);      // null until loaded
 
   const countryOptions = COUNTRIES.map(c => ({ value: c.code, label: c.name }));
@@ -32,10 +35,8 @@ export default function Reviews() {
   // City autocomplete 
   async function loadCityOptions(input) {
     if (!country || !input || input.length < 2) return [];
-    const token = localStorage.getItem("token");
     const res = await fetch(
-      `/api/cities/search?q=${encodeURIComponent(input)}&country=${country.value}`,
-      { headers: { Authorization: `Bearer ${token}` } }
+      `/api/cities/search?q=${encodeURIComponent(input)}&country=${country.value}`
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -43,24 +44,24 @@ export default function Reviews() {
   }
 
   
-  const fetchReviews = useCallback(async () => {
-    const token = localStorage.getItem("token");
+  // With `before` (a review id), loads the page of older reviews after it
+  const fetchReviews = useCallback(async (before) => {
     try {
       const params = new URLSearchParams();
       if (country)params.set("country", country.label);
       if (city)params.set("city", city.value);
+      if (before)params.set("before", before);
       const qs = params.toString() ? `?${params}` : "";
-      const res = await fetch(`/api/reviews${qs}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(`/api/reviews${qs}`);
 
       if (res.status === 401) {
-        localStorage.removeItem("token");
         window.location.href = "/";
         return;
       }
       const data = await res.json();
-      setReviews(data);
+      if (!res.ok) throw new Error(data.message);
+      setReviews(prev => before ? [...prev,...data] : data);
+      setHasMore(data.length === PAGE_SIZE);
     } catch (err) {
       setLoadError(err.message || "Failed to load reviews");
     }
@@ -71,14 +72,11 @@ export default function Reviews() {
   },[fetchReviews]);
 
   async function deleteReview(id) {
-    const token = localStorage.getItem("token");
     try {
       const res = await fetch(`/api/reviews/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) {
-        localStorage.removeItem("token");
         window.location.href = "/";
         return;
       }
@@ -98,14 +96,10 @@ export default function Reviews() {
     if (!rating)return setError("Please select a rating");
     if (!reviewText)return setError("Please write a review");
 
-    const token = localStorage.getItem("token");
     try {
       const res = await fetch("/api/reviews", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           country: country.label,
           city: city ? city.value : null,
@@ -115,8 +109,8 @@ export default function Reviews() {
       });
 
       if (!res.ok) {
-        console.log("Failed to submit review");
-        return;
+        const data = await res.json();
+        return setError(data.message || "Failed to submit review");
       }
       setRating(null);
       setReviewText("");
@@ -201,6 +195,11 @@ export default function Reviews() {
                   )}
                 </div>
               ))}
+              {hasMore && (
+                <button type="button" className="delete_review_btn" onClick={() => fetchReviews(reviews[reviews.length - 1]._id)}>
+                  Load older reviews
+                </button>
+              )}
             </div>
 
             <div className="review_form">
@@ -221,6 +220,7 @@ export default function Reviews() {
                   name="myInput"
                   className="reviewInput"
                   placeholder="What was it like?"
+                  maxLength={2000}
                   value={reviewText}
                   onChange={(e) => setReviewText(e.target.value)}
                 />

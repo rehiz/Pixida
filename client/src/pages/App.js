@@ -4,6 +4,7 @@ import LoginSignup from "../LoginSignup";
 import ProtectedRoute from "../ProtectedRoute";
 import Reviews from "./Reviews";
 import Calendar from "./Calendar";
+import Privacy from "./Privacy";
 import { AnimatePresence } from "framer-motion";
 function App() {
   // New on every navigation, so the logo also resets Home when results are showing
@@ -13,6 +14,7 @@ function App() {
     <AnimatePresence mode="wait">
     <Routes>
       <Route path="/" element={<LoginSignup />} />
+      <Route path="/privacy" element={<Privacy />} />
       <Route
         path="/home"
         element={

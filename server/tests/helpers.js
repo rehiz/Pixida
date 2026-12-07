@@ -17,7 +17,7 @@ User.findById = (id) => ({
 });
 
 export function tokenFor(user) {
-  return jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+  return jwt.sign({ id: user._id, v: 0 }, process.env.JWT_SECRET, { expiresIn: "1h" });
 }
 
 export async function startApp() {
@@ -31,7 +31,7 @@ export async function startApp() {
       ...options,
       headers: {
         "Content-Type": "application/json",
-        ...(user ? { Authorization: `Bearer ${tokenFor(user)}` } : {}),
+        ...(user ? { Cookie: `pixida_token=${tokenFor(user)}` } : {}),
         ...options.headers,
       },
     });

@@ -57,19 +57,18 @@ export default function Calendar(){
       },[selectedDay,notes]);
 
     async function save_note(){
-        const token = localStorage.getItem("token");
         if (!noteText.trim()) return;
         try{
             const res = await fetch("/api/notes",{
             method: "POST",
-            headers: { "Content-Type": "application/json",Authorization: `Bearer ${token}`,},
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({date:selectedDay,text:noteText })
             });
             if (res.status === 401) {
-                localStorage.removeItem("token");
                 window.location.href = "/";
                 return;
               }
+            if (!res.ok) return alert((await res.json()).message || "Could not save the note");
             setNotes(prev => ({ ...prev, [selectedDay]: noteText }));
             setSelectedDay(null);
             setNoteText("");
@@ -79,14 +78,11 @@ export default function Calendar(){
     }
 
     async function delete_note(){
-        const token = localStorage.getItem("token");
         try{
             const res = await fetch(`/api/notes/${selectedDay}`,{
                 method: "DELETE",
-                headers: { Authorization: `Bearer ${token}`}
                 });
             if (res.status === 401) {
-                localStorage.removeItem("token");
                 window.location.href = "/";
                 return;
             }
@@ -100,14 +96,11 @@ export default function Calendar(){
     
 
     async function fetch_notes(){
-        const token = localStorage.getItem("token");
         try{
             const res = await fetch("/api/notes",{
             method: "GET",
-            headers: { Authorization: `Bearer ${token}`,},
             });
             if (res.status === 401) {
-                localStorage.removeItem("token");
                 window.location.href = "/";
                 return;
               }
@@ -192,6 +185,7 @@ export default function Calendar(){
                         value={noteText}
                         onChange={e => setNoteText(e.target.value)}
                         placeholder="Plans for this day"
+                        maxLength={2000}
                         autoFocus
                     />
                     <div className="modal_bottom">

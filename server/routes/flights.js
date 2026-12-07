@@ -3,6 +3,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { protect } from "../middleware/auth.js";
+import { flightLimit } from "../middleware/limits.js";
+import { isDate } from "../middleware/validate.js";
 const router = express.Router();
 
 
@@ -53,7 +55,7 @@ for (const city in cityTocode) {
 }
 
 router.get("/search",protect,async (req,res) => {
-  const q = (req.query.q || "").toLowerCase().trim();
+  const q = String(req.query.q || "").toLowerCase().trim();
   if (!q) return res.json([]);
 
   const matches = airportList
@@ -64,21 +66,25 @@ router.get("/search",protect,async (req,res) => {
 });
 
 // GET method that gives us all the flights available given the countries and the date(s)
-router.get("/", async (req, res) => {
+router.get("/", protect, flightLimit, async (req, res) => {
   const { from, to, date } = req.query;
 
   if (!from || !to || !date) {
     return res.status(400).json({ message: "Please provide from, to and date" });
   }
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+  if (!isDate(date)) {
     return res.status(400).json({ message: "Invalid date format" });
   }
 
-  try {
-    const url = `https://serpapi.com/search.json?engine=google_flights&departure_id=${from}&arrival_id=${to}&outbound_date=${date}&type=2&api_key=${process.env.SERPAPI_KEY}`;
+  if (!/^[A-Z]{3}$/i.test(from) || !/^[A-Z]{3}$/i.test(to)) {
+    return res.status(400).json({ message: "Please pick both airports from the list" });
+  }
 
-    const response = await fetch(url);
+  try {
+    const url = `https://serpapi.com/search.json?engine=google_flights&departure_id=${String(from).toUpperCase()}&arrival_id=${String(to).toUpperCase()}&outbound_date=${date}&type=2&api_key=${process.env.SERPAPI_KEY}`;
+
+    const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
     const data = await response.json();
     if (data.error) {
       console.log(data.error);

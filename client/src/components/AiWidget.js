@@ -46,25 +46,14 @@ export default function AiWidget() {
       setHistory(h => [...h, { text: userText}]);
 
       try {
-        const token = localStorage.getItem("token");
         const ai_res = await fetch(`/api/AIassistant/chat`, {
             method: "POST",
-            headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              message: userText,
-              history: history.map((h, i) => ({
-                userText: h.text,
-                aiText: replyhistory[i]?.text,
-              })),
-            }),
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: userText }),
         });
 
         // Token has expired,return to main page
         if (ai_res.status === 401) {
-            localStorage.removeItem("token");
             window.location.href = "/";
             return;
         }
@@ -115,6 +104,7 @@ export default function AiWidget() {
             <input
               className="assistant_input"
               placeholder="Ask something..."
+              maxLength={1000}
               value = {Msg}
               onChange={(e)=> setMsg(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}

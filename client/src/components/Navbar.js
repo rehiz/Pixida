@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaRegCompass, FaBars } from "react-icons/fa";
-import { MdHome, MdCalendarMonth, MdRateReview, MdLogout, MdExpandMore } from "react-icons/md";
+import { MdHome, MdCalendarMonth, MdRateReview, MdLogout, MdExpandMore, MdPrivacyTip, MdDeleteForever } from "react-icons/md";
+import DeleteAccountDialog from "./DeleteAccountDialog.js";
+import { logoutUser } from "../api.js";
 
 const LINKS = [
   { page: "home", label: "Home", icon: MdHome, path: "/home" },
@@ -11,6 +13,7 @@ const LINKS = [
 
 export default function Navbar({ username, page }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
   const menuRef = useRef(null);
 
@@ -24,11 +27,20 @@ export default function Navbar({ username, page }) {
     return () => document.removeEventListener("mousedown", onClick);
   }, [menuOpen]);
 
-  function logout() {
+  function leave() {
     localStorage.removeItem("chatHistory");
     localStorage.removeItem("ReplychatHistory");
-    localStorage.removeItem("token");
     navigate("/", { replace: true });
+  }
+
+  async function logout() {
+    try {
+      await logoutUser();
+      leave();
+    } catch {
+      // Still logged in, so don't pretend otherwise
+      alert("Could not log out. Please try again.");
+    }
   }
 
   function go(link) {
@@ -91,6 +103,22 @@ export default function Navbar({ username, page }) {
               ))}
               <div className="menu-divider" />
             </div>
+            <button type="button" role="menuitem" onClick={() => go({ path: "/privacy" })}>
+              <MdPrivacyTip />
+              Privacy
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="logout-btn"
+              onClick={() => {
+                setMenuOpen(false);
+                setDeleting(true);
+              }}
+            >
+              <MdDeleteForever />
+              Delete account
+            </button>
             <button type="button" role="menuitem" className="logout-btn" onClick={logout}>
               <MdLogout />
               Log out
@@ -98,6 +126,7 @@ export default function Navbar({ username, page }) {
           </div>
         )}
       </div>
+      {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} onDeleted={leave} />}
     </nav>
   );
 }

@@ -12,8 +12,7 @@ export default function TranslateWidget(){
 
     
     useEffect(() => {
-      const token = localStorage.getItem("token");
-        if (!translate_text){
+        if (!translate_text.trim()){
           SetTranslateOutput("");
           return;
         }
@@ -23,10 +22,13 @@ export default function TranslateWidget(){
         }
     
         const timer = setTimeout(async () => {
-          const res = await fetch(`/api/translate/${translate_text}/${inputLang}/${outputLang}`,
-          { headers: { Authorization: `Bearer ${token}` } });
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: translate_text, inputLang, outputLang }),
+          });
           const data = await res.json();
-          SetTranslateOutput(data);
+          SetTranslateOutput(res.ok ? data : "Translation is unavailable right now");
         },600);
         return () => clearTimeout(timer);
       },[translate_text,inputLang,outputLang]);
