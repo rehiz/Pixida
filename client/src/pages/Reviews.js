@@ -19,7 +19,7 @@ export default function Reviews() {
   const [reviewText,setReviewText] = useState("");
   const [error,setError] = useState("");
   const [loaderror,setLoadError] = useState("");
-  const [reviews,setReviews] = useState([]);
+  const [reviews,setReviews] = useState(null);      // null until loaded
 
   const countryOptions = COUNTRIES.map(c => ({ value: c.code, label: c.name }));
 
@@ -126,22 +126,25 @@ export default function Reviews() {
     }
   }
 
-  return (
-    <PageTransition>
-      <main className="reviews_page">
-        <Navbar username={username} page="reviews" />
-        <div className="Main_Panel">
-          <div className="upper_panel">
-            <span>Reviews</span>
+  const place = city?.value || country?.label;
 
-            <div className="filter_group">
+  return (
+    <>
+      <Navbar username={username} page="reviews" />
+      <div className="home_backdrop dim" aria-hidden="true" />
+      <PageTransition>
+        <main className="reviews_page">
+          <div className="reviews panel">
+            <div className="panel_head panel_head--row">
+              <h1 className="reviews_title">Reviews</h1>
+              <div className="filter_group">
                 <Select
                 classNamePrefix="rs"
                 aria-label="Select country"
                 options={countryOptions}
                 value={country}
                 onChange={(opt) => setCountry(opt)}
-                placeholder="Select country..."
+                placeholder="Country"
                 isClearable
                 />
                 {country && (
@@ -152,7 +155,7 @@ export default function Reviews() {
                 loadOptions={loadCityOptions}
                 value={city}
                 onChange={setCity}
-                placeholder={`Search a city in ${country.label}... (optional)`}
+                placeholder="City (optional)"
                 isClearable
                 cacheOptions
                 defaultOptions={false}
@@ -161,63 +164,72 @@ export default function Reviews() {
                     }
                 />
                 )}
-            </div>
-          </div>
-
-          <div className="middle_panel">
-            {loaderror && <div>{String(loaderror)}</div>}
-            {reviews.map((review) => (
-              <div key={review._id} className="review_card">
-                <div className="review_card-top">
-                  <span className="review_username">{review.username}</span>
-                  <span className="review_country">
-                    {review.city ? `${review.city}, ${review.country}` : review.country}
-                  </span>
-                  <Rating
-                    initialValue={review.rating}
-                    readonly
-                    size={18}
-                    SVGstyle={{ display: "inline-block" }}
-                  />
-                </div>
-                <p className="review_text">{review.text}</p>
-                {(review.username === username || isAdmin) && (
-                  <button
-                    className="delete_review_btn"
-                    onClick={() => deleteReview(review._id)}
-                  >
-                    Delete
-                  </button>
-                )}
               </div>
-            ))}
-          </div>
+            </div>
 
-          <div className="lower_panel">
-            <div className="lower_panel-top">
-              <span className="lower-title">WRITE A REVIEW</span>
-              <Rating
-                initialValue={rating}
-                onClick={setRating}
-                size={28}
-                SVGstyle={{ display: "inline-block" }}
-              />
+            <div className="panel_body review_list">
+              {loaderror && <div className="panel_empty" role="alert">{String(loaderror)}</div>}
+              {reviews?.length === 0 && (
+                <div className="panel_empty">
+                  <div>{place ? `No reviews for ${place} yet` : "No reviews yet"}</div>
+                  Been there? Write the first one below
+                </div>
+              )}
+              {reviews?.map((review) => (
+                <div key={review._id} className="review_card">
+                  <div className="review_card-top">
+                    <span className="review_username">{review.username}</span>
+                    <span className="review_country">
+                      {review.city ? `${review.city}, ${review.country}` : review.country}
+                    </span>
+                    <Rating
+                      initialValue={review.rating}
+                      readonly
+                      size={18}
+                      SVGstyle={{ display: "inline-block" }}
+                    />
+                  </div>
+                  <p className="review_text">{review.text}</p>
+                  {(review.username === username || isAdmin) && (
+                    <button
+                      type="button"
+                      className="delete_review_btn"
+                      onClick={() => deleteReview(review._id)}
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
-            {error && <div className="errorDiv">{error}</div>}
-            <div className="review_box">
-              <textarea
-                aria-label="Write your review" 
-                name="myInput"
-                className="reviewInput"
-                placeholder="Share your experience..."
-                value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
-              />
-              <button onClick={submit_review}>Submit</button>
+
+            <div className="review_form">
+              <div className="review_form-top">
+                <h2>{place ? `Write a review of ${place}` : "Write a review"}</h2>
+                <Rating
+                  initialValue={rating}
+                  onClick={setRating}
+                  size={24}
+                  emptyColor="#9dbdd1"
+                  SVGstyle={{ display: "inline-block" }}
+                />
+                {error && <span className="review_error" role="alert">{error}</span>}
+              </div>
+              <div className="review_box">
+                <textarea
+                  aria-label="Write your review"
+                  name="myInput"
+                  className="reviewInput"
+                  placeholder="What was it like?"
+                  value={reviewText}
+                  onChange={(e) => setReviewText(e.target.value)}
+                />
+                <button type="button" className="review_submit" onClick={submit_review}>Submit</button>
+              </div>
             </div>
           </div>
-        </div>
-      </main>
-    </PageTransition>
+        </main>
+      </PageTransition>
+    </>
   );
 }

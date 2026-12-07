@@ -24,7 +24,7 @@ const outbound = {
   ],
 };
 
-const airlines = () => screen.getAllByRole("article").map((a) => a.querySelector(".airline-name").textContent);
+const airlines = () => screen.getAllByRole("article").map((a) => within(a).getByText(/^(Aegean|Lufthansa|ITA Airways)$/).textContent);
 
 test("formatDuration prints hours and minutes compactly", () => {
   expect(formatDuration(45)).toBe("45m");

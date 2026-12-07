@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Home from "./Home";
 import LoginSignup from "../LoginSignup";
 import ProtectedRoute from "../ProtectedRoute";
@@ -6,6 +6,8 @@ import Reviews from "./Reviews";
 import Calendar from "./Calendar";
 import { AnimatePresence } from "framer-motion";
 function App() {
+  // New on every navigation, so the logo also resets Home when results are showing
+  const { key } = useLocation();
 
   return (
     <AnimatePresence mode="wait">
@@ -15,7 +17,7 @@ function App() {
         path="/home"
         element={
           <ProtectedRoute>
-            <Home />
+            <Home key={key} />
           </ProtectedRoute>
         }
       />

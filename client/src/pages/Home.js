@@ -14,25 +14,17 @@ import PageTransition from "../components/PageTransition.js";
 import ChatWidget from "../components/ChatWidget.js";
 import {
   MdFlightTakeoff,
-  MdWbSunny,
-  MdLocationCity,
-  MdConfirmationNumber,
   MdArrowForward,
   MdErrorOutline,
   MdNightsStay,
   MdThermostat,
   MdSell,
+  MdFlight,
 } from "react-icons/md";
+import { WiDaySunny, WiCloudy, WiRain } from "react-icons/wi";
 
 // Destination chat is switched off for now; set to true to bring it back
 const SHOW_DESTINATION_CHAT = false;
-
-const FEATURES = [
-  { icon: MdFlightTakeoff, title: "Flights", desc: "Compare fares across airlines" },
-  { icon: MdWbSunny, title: "Weather", desc: "Forecast for up to 14 days" },
-  { icon: MdLocationCity, title: "Sights", desc: "Must-visit places nearby" },
-  { icon: MdConfirmationNumber, title: "Events", desc: "Concerts, games and shows" },
-];
 
 const POPULAR = [
   { city: "Rome", code: "FCO" },
@@ -98,6 +90,63 @@ function TripSummary({ trip, outbound, returnFlights, weather }) {
         )}
       </div>
     </div>
+  );
+}
+
+// Static sample of what a search returns, shown before the first search
+function ExampleTrip() {
+  return (
+    <section className="example" aria-label="Example trip">
+      <p className="example_label">Example: Athens → Rome</p>
+      <div className="example_grid">
+        <div className="example_cell">
+          <h2 className="example_title">Flights</h2>
+          <div className="flight-timeline">
+            <div className="tl-point"><strong>08:15</strong><span>ATH</span></div>
+            <div className="tl-track">
+              <span className="tl-duration">2h 25m</span>
+              <div className="tl-line"><MdFlight className="tl-plane" /></div>
+              <span className="tl-stops direct">Direct</span>
+            </div>
+            <div className="tl-point tl-point--end"><strong>09:40</strong><span>FCO</span></div>
+          </div>
+          <div className="price">€129<small>per person</small></div>
+        </div>
+
+        <div className="example_cell">
+          <h2 className="example_title">Weather</h2>
+          <div className="example_days">
+            <div><span className="wd_weekday">Fri</span><WiDaySunny className="wd_icon" /><strong>15°</strong></div>
+            <div><span className="wd_weekday">Sat</span><WiCloudy className="wd_icon" /><strong>14°</strong></div>
+            <div><span className="wd_weekday">Sun</span><WiRain className="wd_icon" /><strong>12°</strong></div>
+          </div>
+        </div>
+
+        <div className="example_cell">
+          <h2 className="example_title">Sights</h2>
+          <ul className="example_sights">
+            <li className="site-name">Colosseum</li>
+            <li className="site-name">Pantheon</li>
+            <li className="site-name">Trevi Fountain</li>
+          </ul>
+        </div>
+
+        <div className="example_cell">
+          <h2 className="example_title">Events</h2>
+          <div className="example_event">
+            <div className="event-date-badge">
+              <span className="edb-month">Dec</span>
+              <span className="edb-day">12</span>
+              <span className="edb-weekday">Sat</span>
+            </div>
+            <div className="event-info">
+              <span className="event-name">Jazz concert</span>
+              <span className="event-venue">City centre</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -373,17 +422,7 @@ export default function Home() {
                 ))}
               </div>
 
-              <div className="features_grid">
-                {FEATURES.map((f) => (
-                  <div key={f.title} className="feature">
-                    <span className="feature_icon_wrap">
-                      <f.icon className="feature_icon" />
-                    </span>
-                    <div className="feature_title">{f.title}</div>
-                    <div className="feature_desc">{f.desc}</div>
-                  </div>
-                ))}
-              </div>
+              <ExampleTrip />
             </>
           )}
 

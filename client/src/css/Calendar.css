@@ -1,268 +1,183 @@
-
-:root {
-    --bg: #f0f9ff;
-    --surface: #ffffff;
-    --primary: #0369a1;
-    --primary-dark: #075985;
-    --primary-tint: #e0f2fe;
-    --accent: #f59e0b;
-    --text: #082f49;
-    --text-muted: #475569;
-    --border: #66b3dc;
-    --menu_border :#1288c8;
-  }
-*{font-family: "Poppins", sans-serif;}
+/* Calendar page. Theme, .panel and .panel_head come from Home.css */
 
 .calendar_page {
-    height: 100vh;
-    padding-top: 70px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  height: 100dvh;
+  min-height: 560px;
+  padding: calc(var(--nav-h) + 16px) 24px 24px;
+  display: flex;
 }
 
-.calendar{
-    margin-top: 30px;
-    height: 90%;
-    width: 90%;
-    background-color: white;
-    border-radius: 25px;
-    box-shadow: 0px 0px 8px  var(--menu_border);
-    display: flex;
-    flex-direction: column;
-    padding: 12px;
-    box-sizing: border-box;
+.calendar {
+  flex: 1;
+  min-width: 0;
+  max-width: 1640px;
+  margin: 0 auto;
 }
 
-.month-panel{
-    width: 100%;
-    border-radius: 25px 25px 0px 0px;
-    height: 7%;
-    background-color: white;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-}
+.calendar.panel { border: none; }
+.calendar .panel_head { background: var(--primary); border-bottom: none; }
+.month { margin: 0; color: white; font-size: 20px; line-height: 28px; font-weight: 600; }
+.month span { font-weight: 400; }
 
-.next_btn{
-    border: 1px  var(--border);
-    border-radius: 10px;
-    border-style:solid;
-    width: 40px;
-    margin-right: 10px;
-    height: 40px;
-    background-color:  white;
-    cursor: pointer;
+.month_nav { display: flex; gap: 8px; }
+.month_nav button,
+.close_modal {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 20px;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
 }
+.month_nav button:hover,
+.close_modal:hover { background: var(--primary-tint); color: var(--primary); }
 
-.prev_btn{
-    border: 1px  var(--border);
-    border-radius: 10px;
-    border-style:solid;
-    width: 40px;
-    margin-left: 10px;
-    height: 40px;
-    background-color:  white;
-    cursor: pointer;
+.month_nav button { border-color: transparent; background: rgba(255, 255, 255, 0.16); color: white; }
+.month_nav button:hover { background: rgba(255, 255, 255, 0.28); color: white; }
+
+:is(.calendar_page, .modal) button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.calendar_page .month_nav button:focus-visible { outline-color: white; }
+
+.days,
+.dates {
+  display: grid;
+  /* minmax(0, ...) stops a long note from stretching its row/column */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0 12px;
 }
-
-.month{
-    
-    font-size: 20px;
-    font-weight: 700;
-    
-}
-
-.days {
-    display: grid;
-    grid-template-columns: repeat(7,1fr);
-    gap: 4px;
-    margin-bottom: 4px;
-  }
-  
-  .day-name {
-    text-align: center;
-    font-weight: 600;
-    color: var(--text-muted);
-    padding: 8px 0;
-  }
+.days { margin-bottom: 8px; background: var(--primary-tint); }
+.day-name { padding: 8px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--primary-dark); }
 
 .dates {
-    display: grid;
-    grid-template-columns: repeat(7,1fr);
-    gap: 4px;
-    grid-auto-rows: 1fr;
-    flex: 1;                  
-    min-height: 0;
-  }
-  
-  .date-cell {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    transition: background 0.15s;
-  }
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  padding-bottom: 12px;
+}
 
-
-
-  .note-preview {
-    font-size: 14px;
-    color: var(--text-muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 5;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 4px;
-    line-height: 1.3;
-    word-break: break-word;
-  }
-  
-  .date-cell.has-note {
-    border-left: 4px solid var(--primary);   
-  }
-  
-  
-  .date-cell:hover {
-    background: var(--primary-tint);
-  }
-  
-  .date-cell.selected {
-    background: var(--primary);
-    color: white;
-  }
-  
-  .date-num {
-    font-weight: 600;
-    font-size: 14px;
-  }
-  
-  .note-dot {
-    font-size: 20px;
-    color: var(--accent);
-    align-self: center;
-  }
-  
-  
-  .modal {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
-  }
-
-  .modal_card{
-    width: 400px;
-    height: 300px;
-    background-color: white;
-    box-shadow: 0px 0px 20px var(--primary);
-    border-radius: 30px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .modal_top{
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    margin-top: 10px;
-  }
-
-  .card_day{
-    margin-left: 20px;
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  .close_modal{
-    width: 30px;
-    height: 30px;
-    margin-right: 10px;
-    cursor: pointer;
-    font-size: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 0;
-    padding: 0;
-    border: none;
-    background: transparent;
-  }
-
-  .note{
-    width: 100%;
-    height: 180px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 20px;
-  }
-
-  .note_text{
-    width: 90%;
-    height: 180px;
-    border-radius: 20px;
-    resize: none;
-    border: 2px solid var(--border);
-    padding: 10px 14px;
-    font-size: 15px;
-  }
-
-  .note_text:focus{
-    outline: none;
-    border: 2px solid var(--primary-dark);
-    box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
-  }
-
-
-
-  .modal_bottom{
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    margin-top: 10px;
-  }
-
-  .delete_note,
-.save_note {
-  padding: 8px 20px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
+.date-cell {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(3, 105, 161, 0.2);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  overflow: hidden;
   cursor: pointer;
-  transition: all 0.15s;
-  border: none;
-  font-family: inherit;
-  
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+/* Weekends */
+.date-cell:is(:nth-child(7n), :nth-child(7n - 1)) { background: var(--bg); }
+.dates .date-cell.date-cell:hover { background: var(--primary-tint); }
+.date-cell:hover,
+.date-cell.selected { border-color: var(--primary); }
+
+.date-num {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--primary-dark);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.date-cell.today .date-num { background: var(--primary); color: white; }
+
+.note-preview {
+  min-height: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  border: solid #bfe3f8;
+  border-width: 2px 8px; /* not padding: a clamped 4th line would show through it */
+  border-radius: 4px;
+  background: #bfe3f8;
+  color: var(--primary-dark);
+  font-size: 13px;
+  line-height: 18px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
-.delete_note {
-  margin-left: 10px;
-  background: transparent;
-  color: #b91c1c;
-  border: 1px solid #b91c1c;
+/* ---------- Note popup ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 47, 73, 0.4);
 }
 
-.delete_note:hover {
-  background: #b91c1c;
-  color: white;
+.modal_card {
+  width: min(500px, 92vw);
+  height: min(450px, 90vh);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+  animation: fadeUp 0.2s var(--ease) both;
 }
+.modal_top,
+.modal_bottom { display: flex; align-items: center; justify-content: space-between; }
+.card_day { margin: 0; color: var(--primary-dark); font-size: 18px; line-height: 28px; font-weight: 600; }
 
+.note_text {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 24px;
+  resize: none;
+}
+.note_text::placeholder { color: #64748b; }
+.note_text:focus { border-color: var(--primary); outline: 1px solid var(--primary); }
+
+.delete_note,
 .save_note {
-  margin-right: 10px;
-  background: var(--primary);
-  color: white;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease);
 }
+.delete_note { background: transparent; color: var(--danger); }
+.delete_note:hover { background: #fef2f2; }
+.save_note { margin-left: auto; background: var(--primary); color: white; }
+.save_note:hover { background: var(--primary-dark); }
 
-.save_note:hover {
-  background: var(--primary-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.25);
+@media (max-width: 760px) {
+  .calendar_page { padding: calc(var(--nav-h) + 12px) 12px 12px; }
+  .days, .dates { gap: 2px; padding-left: 4px; padding-right: 4px; }
+  .day-name { padding: 8px 0; text-align: center; font-size: 12px; }
+  .date-cell { align-items: center; padding: 4px 0; }
+  /* Too narrow for words: a note shows as a dot */
+  .note-preview { display: block; flex-shrink: 0; border: none; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); text-indent: 100%; white-space: nowrap; }
 }

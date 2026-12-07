@@ -31,7 +31,7 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-* { box-sizing: border-box; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; font-family: "Poppins", sans-serif; }
 
 html, body { margin: 0; overscroll-behavior: auto; }
 
@@ -89,7 +89,7 @@ button { font: inherit; }
   height: var(--nav-h);
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   padding: 0 28px;
   background: rgba(255, 255, 255, 0.75);
   backdrop-filter: saturate(160%) blur(18px);
@@ -239,6 +239,15 @@ button { font: inherit; }
   padding: calc(var(--nav-h) + 16px) 24px 24px;
 }
 
+/* Landing: centered in the space under the navbar; gaps shrink on short screens so it all fits */
+.home--landing {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 16px;
+}
+
 /* Results: everything fits in one screen; panels scroll on their own */
 .home--results {
   height: 100vh;
@@ -257,7 +266,8 @@ button { font: inherit; }
 
 .hero {
   max-width: 960px;
-  margin: 7vh auto 28px;
+  width: 100%;
+  margin: 0 auto clamp(16px, 3vh, 28px);
   text-align: center;
   animation: fadeUp 0.6s var(--ease) both;
 }
@@ -267,7 +277,7 @@ button { font: inherit; }
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  margin-bottom: 18px;
+  margin-bottom: clamp(8px, 2vh, 18px);
   border-radius: 999px;
   background: var(--glass);
   backdrop-filter: blur(12px);
@@ -280,9 +290,9 @@ button { font: inherit; }
 }
 
 .hero_title {
-  margin: 0 0 14px;
+  margin: 0 0 clamp(8px, 1.5vh, 14px);
   font-family: "Poppins", sans-serif;
-  font-size: clamp(36px, 5.4vw, 64px);
+  font-size: clamp(36px, min(5.4vw, 7.4vh), 64px);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -1.5px;
@@ -518,7 +528,7 @@ button { font: inherit; }
 }
 
 /* ==========================================================================
-   Landing extras: popular destinations + feature cards
+   Landing extras: popular destinations + example trip
    ========================================================================== */
 
 .popular {
@@ -528,7 +538,8 @@ button { font: inherit; }
   align-items: center;
   gap: 8px;
   max-width: 1120px;
-  margin: 18px auto 0;
+  width: 100%;
+  margin: clamp(12px, 2vh, 18px) auto 0;
   animation: fadeUp 0.6s var(--ease) 0.16s both;
 }
 .popular_label { font-size: 13px; font-weight: 600; color: var(--text); opacity: 0.8; }
@@ -552,43 +563,39 @@ button { font: inherit; }
 .popular_chip span { font-size: 11px; font-weight: 700; color: var(--primary); opacity: 0.8; }
 .popular_chip:hover { transform: translateY(-1px); background: var(--glass-strong); box-shadow: var(--shadow-sm); }
 
-.features_grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+.example {
   max-width: 1120px;
-  margin: 48px auto 0;
-}
-
-.feature {
-  padding: 24px 20px;
-  border-radius: var(--radius);
+  width: 100%;
+  margin: clamp(16px, 4.5vh, 48px) auto 0;
+  border-radius: 16px;
   background: var(--glass);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-  animation: fadeUp 0.6s var(--ease) both;
+  animation: fadeUp 0.6s var(--ease) 0.2s both;
 }
-.feature:nth-child(1) { animation-delay: 0.2s; }
-.feature:nth-child(2) { animation-delay: 0.26s; }
-.feature:nth-child(3) { animation-delay: 0.32s; }
-.feature:nth-child(4) { animation-delay: 0.38s; }
-.feature:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.example_label { margin: 0; padding: 12px 24px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--text); }
 
-.feature_icon_wrap {
+.example_grid {
   display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 14px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary-tint), #bae6fd);
+  grid-template-columns: 1.5fr 1.1fr 0.9fr 1.1fr;
 }
-.feature_icon { font-size: 26px; color: var(--primary); }
-.feature_title { margin-bottom: 4px; font-weight: 700; color: var(--text); }
-.feature_desc { font-size: 13px; color: var(--text-muted); }
+.example_cell { min-width: 0; padding: 20px 24px; }
+.example_cell + .example_cell { border-left: 1px solid var(--line); }
+.example_title { margin: 0 0 16px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-muted); }
+
+/* The contents reuse the results-page styles; only sizes and spacing differ here */
+.example .price { margin-top: 12px; font-size: 20px; font-weight: 600; }
+.example .tl-line { background: var(--border); }
+.example_days { display: flex; justify-content: space-between; text-align: center; }
+.example_days .wd_icon { display: block; font-size: 36px; margin: 4px auto; }
+.example_days strong { font-size: 16px; font-weight: 600; }
+.example_sights { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.example .site-name, .example .event-name { font-size: 14px; line-height: 20px; font-weight: 500; }
+.example_event { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; }
+.example .edb-month { font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.example .edb-day { font-weight: 600; }
+.example .edb-weekday { font-size: 11px; }
 
 .flight_error {
   display: flex;
@@ -1262,6 +1269,11 @@ button { font: inherit; }
   .wd_temps strong { font-size: 15px; }
   .trip_city { font-size: 22px; }
 }
+@media (max-height: 760px) and (min-width: 1101px) {
+  .example_label { padding-block: 8px; }
+  .example_cell { padding-block: 12px; }
+  .example_title { margin-bottom: 8px; }
+}
 
 /* Tablet: leave the one-screen layout and let panels flow, each with a capped height */
 @media (max-width: 1100px) {
@@ -1274,7 +1286,9 @@ button { font: inherit; }
   .route_fields, .date_fields { flex: 1 1 100%; }
   .search_button { flex: 1 1 100%; }
   .search_div--compact .field label { display: block; }
-  .features_grid { grid-template-columns: repeat(2, 1fr); }
+  .example_grid { grid-template-columns: repeat(2, 1fr); }
+  .example_cell:nth-child(odd) { border-left: none; }
+  .example_cell:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 
 @media (max-width: 760px) {
@@ -1290,6 +1304,7 @@ button { font: inherit; }
   .home { padding: calc(var(--nav-h) + 12px) 12px 90px; }
   .home--results { padding-right: 12px; }
   .hero { margin-top: 4vh; }
+  .home--landing { padding-bottom: 90px; } /* clears the floating buttons */
   .hero_subtitle { font-size: 15px; }
 
   .route_fields { flex-direction: column; align-items: stretch; }
@@ -1314,6 +1329,9 @@ button { font: inherit; }
   .tl-point strong { font-size: 18px; }
   .result_count, .chip_sep, .flight_tab svg { display: none; }
   .flight_tab { padding: 8px 6px; font-size: 13px; }
-  .features_grid { gap: 10px; margin-top: 28px; }
-  .feature { padding: 18px 14px; }
+  .example { margin-top: 28px; }
+  .example_label { padding: 12px 16px; }
+  .example_cell { padding: 16px; }
+  .example_cell:nth-child(-n + 2) { grid-column: 1 / -1; border-left: none; }
+  .example_cell:nth-child(2) { border-top: 1px solid var(--line); }
 }
