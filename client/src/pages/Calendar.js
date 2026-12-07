@@ -2,6 +2,7 @@ import Navbar from "../components/Navbar.js"
 import { useCurrentUser } from "../ProtectedRoute.js";
 import { useState,useEffect } from "react";
 import PageTransition from "../components/PageTransition.js";
+import { MdChevronLeft, MdChevronRight, MdClose } from "react-icons/md";
 import "../css/Calendar.css"
 
 
@@ -119,25 +120,42 @@ export default function Calendar(){
         }
     }
 
+    function closeNote(){
+        setSelectedDay(null);
+        setNoteText("");
+    }
+
+    // Keys are "year-month-day" with a 0-based month
+    function formatKey(key){
+        const [y,m,d] = key.split("-");
+        return `${d} ${MONTHS[m]} ${y}`;
+    }
+
+    const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+
     return(
+        <>
+        <Navbar username={username} page="calendar"/>
+        <div className="home_backdrop dim" aria-hidden="true" />
         <PageTransition>
-        <main className="calendar_page"> 
-            <Navbar username={username} page="calendar"/>
-            <div className="calendar"> 
-                <div className="month-panel">
-                    <button className="prev_btn" onClick={()=>changeMonth(-1)}>&#8592;</button>
-                    <span className="month">{MONTHS[month]}&nbsp;&nbsp;{year}</span>
-                    <button className="next_btn" onClick={()=>changeMonth(+1)}>&#8594;</button>
+        <main className="calendar_page">
+            <div className="calendar panel">
+                <div className="panel_head panel_head--row">
+                    <h1 className="month">{MONTHS[month]} <span>{year}</span></h1>
+                    <div className="month_nav">
+                        <button type="button" aria-label="Previous month" onClick={()=>changeMonth(-1)}><MdChevronLeft /></button>
+                        <button type="button" aria-label="Next month" onClick={()=>changeMonth(+1)}><MdChevronRight /></button>
+                    </div>
                 </div>
                 <div className="days">
                     {DAYS.map(day =>
-                        <div key={day} className="day-name">{day}</div>    
+                        <div key={day} className="day-name">{day}</div>
                     )}
                 </div>
                 <div className="dates">
                 {/* empty cells before the 1st */}
                 {Array.from({ length: firstDayOffset }).map((_,i) => (
-                    <div key={`empty-${i}`} className="empty-cell"></div>
+                    <div key={`empty-${i}`}></div>
                 ))}
 
                 {/* actual day cells */}
@@ -145,46 +163,44 @@ export default function Calendar(){
                     const dayNum = i + 1;
                     const dateKey = `${year}-${month}-${dayNum}`;
                     return(
-                    <div
+                    <button
+                        type="button"
                         key={dayNum}
-                        className={`date-cell ${selectedDay === dateKey ? "selected" : ""} ${notes[dateKey] ? "has-note" : ""}`}
+                        className={`date-cell ${selectedDay === dateKey ? "selected" : ""} ${todayKey === dateKey ? "today" : ""}`}
+                        aria-current={todayKey === dateKey ? "date" : undefined}
                         onClick={() => setSelectedDay(dateKey)}
                     >
                         <span className="date-num">{dayNum}</span>
                         {notes[dateKey] && <span className="note-preview">{notes[dateKey]}</span>}
-                    </div>
+                    </button>
                     );
                 })}
                 </div>
-
-                
-                
-            
             </div>
-            {selectedDay && 
-                <div className="modal">
-                    <div className="modal_card">
-                        <div className="modal_top">
-                            <div className="card_day">{selectedDay.split("-").reverse().join("-")}</div>
-                            <button className="close_modal" onClick={()=>{setSelectedDay(null);setNoteText("");}}>{"\u00D7"}</button>
-                        </div>
-                        <div className="note">
-                            <textarea
-                                className="note_text"
-                                value={noteText}
-                                onChange={e => setNoteText(e.target.value)}
-                                placeholder="Write your note..."
-                            />
-                        </div>
-                        <div className="modal_bottom">
-                            <button className="delete_note"  onClick={delete_note}>Delete note</button>
-                            <button className="save_note" onClick={save_note}>Save note</button>
-                        </div>
-                    
-                    </div>
-                </div>
-            }
         </main>
         </PageTransition>
+        {selectedDay &&
+            <div className="modal" onKeyDown={e => e.key === "Escape" && closeNote()}>
+                <div className="modal_card" role="dialog" aria-modal="true" aria-labelledby="note_day">
+                    <div className="modal_top">
+                        <h2 className="card_day" id="note_day">{formatKey(selectedDay)}</h2>
+                        <button type="button" className="close_modal" aria-label="Close" onClick={closeNote}><MdClose /></button>
+                    </div>
+                    <textarea
+                        className="note_text"
+                        aria-label="Note"
+                        value={noteText}
+                        onChange={e => setNoteText(e.target.value)}
+                        placeholder="Plans for this day"
+                        autoFocus
+                    />
+                    <div className="modal_bottom">
+                        {notes[selectedDay] && <button type="button" className="delete_note" onClick={delete_note}>Delete note</button>}
+                        <button type="button" className="save_note" onClick={save_note}>Save note</button>
+                    </div>
+                </div>
+            </div>
+        }
+        </>
     );
 }
