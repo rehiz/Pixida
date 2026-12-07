@@ -1,10 +1,18 @@
 import express from "express";
 import { protect } from "../middleware/auth.js";
+import { aiLimit } from "../middleware/limits.js";
+import { isText } from "../middleware/validate.js";
 
 const router = express.Router();
 
 // Groq retires models from time to time; override with GROQ_MODEL in .env when that happens
 const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+
+// Recent turns per user, kept here so the browser can't invent things the assistant "said".
+// shortcut: in memory, so a restart forgets them; move to MongoDB if that matters
+const MAX_MESSAGES = 20;
+const conversations = new Map();
+export const forgetConversation = (userId) => conversations.delete(String(userId));
 
 // The chat widget shows plain text, so drop markdown the model may still produce
 export function toPlainText(text) {
@@ -16,8 +24,13 @@ export function toPlainText(text) {
     .trim();
 }
  
-router.post("/chat", protect, async (req,res) => {
-  const {message,history} = req.body;
+router.post("/chat", protect, aiLimit, async (req,res) => {
+  const message = req.body?.message;
+  if (!isText(message, 1000)) {
+    return res.status(400).json({ message: "Message must be 1-1000 characters" });
+  }
+  const userId = String(req.user._id);
+  const history = conversations.get(userId) || [];
   
   // Conversation window
   const conversation = [
@@ -41,10 +54,7 @@ router.post("/chat", protect, async (req,res) => {
 
   // Load history of the chat,with roles
   // Ai needs to have context to answer new questions based on previous ones
-  for (const turn of history || []) {
-    conversation.push({ role: "user",content: turn.userText });
-    if (turn.aiText) conversation.push({ role: "assistant",content: turn.aiText });
-  }
+  conversation.push(...history);
 
   // Push the final message/new question
   conversation.push({ role: "user", content: message });
@@ -52,6 +62,7 @@ router.post("/chat", protect, async (req,res) => {
   try {
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(30000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.GROQ_KEY}`,
@@ -70,7 +81,13 @@ router.post("/chat", protect, async (req,res) => {
       console.log("Groq error:", response.status, data.error?.message);
       return res.status(502).json({ message: "The assistant is unavailable right now" });
     }
-    res.status(200).json(toPlainText(reply));
+    const text = toPlainText(reply);
+    conversations.set(userId, [
+      ...history,
+      { role: "user", content: message },
+      { role: "assistant", content: text },
+    ].slice(-MAX_MESSAGES));
+    res.status(200).json(text);
   } catch (err) {
     console.log(err);
     res.status(500).json({ message: "AI error" });

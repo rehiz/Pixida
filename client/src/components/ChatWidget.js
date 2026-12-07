@@ -19,10 +19,8 @@ export default function ChatWidget({username}) {
   // Determine if logged-in user is admin
   useEffect(() => {
     async function fetchUser() {
-      const token = localStorage.getItem("token");
-      if (!token) return;
       try {
-        const user = await getMe(token);
+        const user = await getMe();
         setIsAdmin(user.role === "admin");
       } catch (err) {
         console.log(err.message);
@@ -43,14 +41,11 @@ export default function ChatWidget({username}) {
     let cancelled = false;
 
     async function fetchMessages() {
-      const token = localStorage.getItem("token");
       const params = new URLSearchParams({ country: country.label });
       if (lastSeenRef.current)params.set("since",lastSeenRef.current);
 
       try {
-        const res = await fetch(`/api/chat?${params}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch(`/api/chat?${params}`);
 
         if (!res.ok || cancelled) return;
         const data = await res.json();
@@ -92,14 +87,11 @@ export default function ChatWidget({username}) {
   },[messages,open]);
   
   async function deleteMessage(id) {
-    const token = localStorage.getItem("token");
     try {
       const res = await fetch(`/api/chat/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) {
-        localStorage.removeItem("token");
         window.location.href = "/";
         return;
       }
@@ -116,14 +108,10 @@ export default function ChatWidget({username}) {
   async function sendMessage() {
     if (!input.trim() || !country) return;
     setSending(true);
-    const token = localStorage.getItem("token");
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           country: country.label,
           text: input.trim(),

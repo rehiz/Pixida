@@ -1,5 +1,6 @@
 import  express  from "express";
 import {protect} from "../middleware/auth.js"
+import { isDate } from "../middleware/validate.js";
 import {CityToCode} from "./flights.js"
 const router = express.Router();
 
@@ -7,8 +8,10 @@ const {cityTocode,codeToinfo} = CityToCode();
 
 router.get("/:code/:startDate/:endDate",protect,async(req,res)=>{
   const {code,startDate,endDate} = req.params;
-  const lat = codeToinfo[code].lat;
-  const lon = codeToinfo[code].lon;
+  const info = /^[A-Z]{3}$/.test(code) && codeToinfo[code];
+  if (!info) return res.status(404).json({ message: "Unknown code" });
+  if (!isDate(startDate) || !isDate(endDate)) return res.status(400).json({ message: "Invalid date format" });
+  const { lat, lon } = info;
   const event_res = await fetch(
     `https://app.ticketmaster.com/discovery/v2/events.json` +
     `?latlong=${lat},${lon}` +
@@ -17,7 +20,8 @@ router.get("/:code/:startDate/:endDate",protect,async(req,res)=>{
     `&endDateTime=${endDate}T23:59:59Z` +
     `&size=50` +
     `&sort=relevance,desc`+
-    `&apikey=${process.env.TM_KEY}`
+    `&apikey=${process.env.TM_KEY}`,
+    { signal: AbortSignal.timeout(10000) }
   );
 
   if(!event_res.ok){

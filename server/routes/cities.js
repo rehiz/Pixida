@@ -4,11 +4,11 @@ import { protect} from "../middleware/auth.js";
 const router = express.Router();
 
 router.get("/search",protect,async (req, res) => {
-  const q = (req.query.q || "").trim();
-  const country = (req.query.country || "").trim().toUpperCase();
-  if (q.length < 2 || !country) return res.json([]);
+  const q = String(req.query.q || "").trim();
+  const country = String(req.query.country || "").trim().toUpperCase();
+  if (q.length < 2 || q.length > 100 || !/^[A-Z]{2}$/.test(country)) return res.json([]);
 
-  const url = new URL("http://api.geonames.org/searchJSON");
+  const url = new URL("https://secure.geonames.org/searchJSON");
   url.searchParams.set("name_startsWith", q);
   url.searchParams.set("country", country);
   url.searchParams.set("featureClass","P");   
@@ -17,7 +17,7 @@ router.get("/search",protect,async (req, res) => {
   url.searchParams.set("username", process.env.GEONAMES_USERNAME);
 
   try {
-    const r = await fetch(url);
+    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
     const data = await r.json();
     if (!data.geonames) return res.json([]);
 

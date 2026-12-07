@@ -1,7 +1,8 @@
 import { FiCompass } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 import "./css/App.css";
+import "./css/Privacy.css";
 
 
 const API_URL = "/api/users";
@@ -61,8 +62,6 @@ const handleToggle = () => {
       if (!res.ok) throw new Error(data.message || "Login failed");
       localStorage.removeItem("chatHistory");
       localStorage.removeItem("ReplychatHistory");
-      localStorage.removeItem("token");
-      localStorage.setItem("token",data.token);
 
       navigate("/home");
     } catch (err) {
@@ -92,9 +91,6 @@ const handleToggle = () => {
       const data = await res.json();
 
       if (!res.ok) throw new Error(data.message || "Signup failed");
-
-      // ? store token
-      localStorage.setItem("token", data.token);
 
       navigate("/home");
     } catch (err) {
@@ -228,6 +224,8 @@ const handleToggle = () => {
               <button className="Submit-btn" onClick={handleSignup}>
                 Sign up
               </button>
+
+              <Link to="/privacy" className="privacy_link">How we use your data</Link>
 
               <p style={{ color: "red", fontSize: "14px", margin: 0, height: "20px", textAlign: "center" }}>{error}</p>
             </div>

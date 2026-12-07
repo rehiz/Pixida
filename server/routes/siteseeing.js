@@ -28,13 +28,15 @@ function fixWikimediaUrl(url) {
 // (it has started answering with NOT_FOUND / {} for every city).
 async function openTripMapSights(info) {
   const geoRes = await fetch(
-    `https://api.opentripmap.com/0.1/en/places/geoname?name=${encodeURIComponent(info.city)}&apikey=${process.env.OTM_KEY}`
+    `https://api.opentripmap.com/0.1/en/places/geoname?name=${encodeURIComponent(info.city)}&apikey=${process.env.OTM_KEY}`,
+    { signal: AbortSignal.timeout(10000) }
   );
   const geo = await geoRes.json();
   if (geo.status !== "OK") return [];
 
   const placesRes = await fetch(
-    `https://api.opentripmap.com/0.1/en/places/radius?radius=50000&lon=${geo.lon}&lat=${geo.lat}&kinds=interesting_places&limit=500&rate=3&format=json&apikey=${process.env.OTM_KEY}`
+    `https://api.opentripmap.com/0.1/en/places/radius?radius=50000&lon=${geo.lon}&lat=${geo.lat}&kinds=interesting_places&limit=500&rate=3&format=json&apikey=${process.env.OTM_KEY}`,
+    { signal: AbortSignal.timeout(10000) }
   );
   const places = await placesRes.json();
   if (!Array.isArray(places)) return [];
@@ -48,7 +50,8 @@ async function openTripMapSights(info) {
   // Details, 4 at a time to stay under 5 req/sec
   const detailed = await fetchInBatches(list, 4, async (s) => {
     const dr = await fetch(
-      `https://api.opentripmap.com/0.1/en/places/xid/${s.xid}?apikey=${process.env.OTM_KEY}`
+      `https://api.opentripmap.com/0.1/en/places/xid/${s.xid}?apikey=${process.env.OTM_KEY}`,
+    { signal: AbortSignal.timeout(10000) }
     );
     const d = await dr.json();
     return {

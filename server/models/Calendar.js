@@ -12,4 +12,11 @@ const noteSchema = new mongoose.Schema({
     }
 },{ timestamps: true });
 
-export default mongoose.model("Note",noteSchema);
+noteSchema.index({ user: 1, date: 1 }, { unique: true });
+
+const Note = mongoose.model("Note",noteSchema);
+
+// An index can't be built over existing duplicates; say so instead of failing silently
+Note.on("index", (err) => err && console.error("Notes index:", err.message));
+
+export default Note;

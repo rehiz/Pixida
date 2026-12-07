@@ -1,33 +1,26 @@
 import User from "../models/Users.js";
 import jwt from 'jsonwebtoken';
+import cookie from "cookie";
 
+export const COOKIE = "pixida_token";
 
 export const protect = async (req,res,next) => {
-    let token;
-    // Checks if token exists and starts with bearer
-    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")){
-        try{
-            // Verify user token is still valid
-            token = req.headers.authorization.split(" ")[1];
-            const decoded = jwt.verify(token,process.env.JWT_SECRET);
+    const refuse = () => res.status(401).json({message: "Not authorized,token failed"});
 
-            // Find the user with that token
-            req.user = await User.findById(decoded.id).select("-password");
-            
-            return next();
-        }catch(err){
-            console.error("Token failed");
-            return res.status(401).json({message: "Not authorized,token failed"});
-        }
+    let decoded;
+    try{
+        // Verify user token is still valid
+        const token = cookie.parse(req.headers.cookie || "")[COOKIE];
+        decoded = jwt.verify(token,process.env.JWT_SECRET,{algorithms:["HS256"]});
+    }catch{
+        return refuse();
     }
-    return res.status(401).json({message: "Not authorized,token failed"});
 
-}
+    // Find the user with that token
+    const user = await User.findById(decoded.id).select("-password");
+    // Deleted account, or the user has logged out since the token was issued
+    if (!user || (user.tokenVersion ?? 0) !== decoded.v) return refuse();
 
-// Allows access only to admins.
-export const adminOnly = (req, res, next) => {
-    if (!req.user || req.user.role !== "admin") {
-        return res.status(403).json({ message: "Admin only" });
-    }
+    req.user = user;
     return next();
 }

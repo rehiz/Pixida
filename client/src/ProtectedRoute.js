@@ -15,16 +15,10 @@ export default function ProtectedRoute({ children }) {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setChecking(false);
-      return;
-    }
-
-    // verify token with backend
-    getMe(token)
+    // The login cookie is sent automatically; the backend says whose it is
+    getMe()
       .then(setUser)
-      .catch(() => localStorage.removeItem("token"))
+      .catch(() => {})   // not logged in: redirected below
       .finally(() => setChecking(false));
   }, []);
 
