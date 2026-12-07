@@ -19,7 +19,7 @@ function iconFor(code) {
   return WiDayCloudy;
 }
 
-// weatherText values start with an emoji ("☀️ Clear"); keep only the words
+// weatherText values start with an emoji, keep only the words
 function labelFor(code) {
   const text = weatherText[code] || "";
   return text.includes(" ") ? text.slice(text.indexOf(" ") + 1) : text;
