@@ -1,4 +1,66 @@
-.privacy_page { max-width: 680px; margin: 0 auto; padding: 48px 24px; color: #082f49; line-height: 1.6; font-family: "Poppins", sans-serif; }
-.privacy_page h2 { margin: 24px 0 8px; font-size: 18px; }
-.privacy_page a, .privacy_link { color: #0369a1; }
-.privacy_link { font-size: 13px; }
+/* Link under the sign-up form */
+.privacy_link { color: #0369a1; font-size: 13px; }
+
+.privacy_nav { justify-content: space-between; }
+.privacy_nav a { text-decoration: none; }
+.privacy_back { padding: 8px 12px; border-radius: 8px; color: var(--primary); font-size: 14px; line-height: 20px; font-weight: 500; transition: background-color 0.15s var(--ease); }
+.privacy_back:hover { background: var(--primary-tint); }
+
+.privacy_page { padding: calc(var(--nav-h) + 32px) 24px 64px; color: var(--text); font-size: 15px; line-height: 24px; }
+
+.privacy_sheet {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: 64px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(8, 47, 73, 0.08);
+}
+
+.privacy_head { grid-column: 1 / -1; margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.privacy_head h1 { margin: 0 0 8px; font-size: 36px; line-height: 44px; font-weight: 500; }
+.privacy_page p { margin: 0; color: var(--text-muted); }
+.privacy_page strong { color: var(--text); font-weight: 500; }
+
+/* Contents drawn as a route: a line with one stop per section */
+.privacy_route { position: sticky; top: calc(var(--nav-h) + 32px); align-self: start; }
+.privacy_route ol { margin: 0; padding: 0; list-style: none; }
+.privacy_route li { position: relative; padding: 0 0 24px 24px; font-size: 14px; line-height: 20px; }
+.privacy_route li:last-child { padding-bottom: 0; }
+.privacy_route li::before { content: ""; box-sizing: border-box; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border: 2px solid var(--primary); border-radius: 50%; background: var(--surface); }
+.privacy_route li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 15px; bottom: -5px; width: 2px; background: var(--border); }
+.privacy_route a { color: var(--text-muted); text-decoration: none; transition: color 0.15s var(--ease); }
+.privacy_route a:hover { color: var(--primary); }
+
+.privacy_page a:focus-visible, .privacy_nav a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+.privacy_body section { scroll-margin-top: calc(var(--nav-h) + 32px); }
+.privacy_body section + section { margin-top: 48px; }
+.privacy_body h2 { margin: 0 0 12px; font-size: 20px; line-height: 28px; font-weight: 500; }
+
+.privacy_body dl { margin: 0; }
+.privacy_body dl div { padding: 16px 0; border-top: 1px solid var(--line); }
+.privacy_body dl div:last-child { padding-bottom: 0; }
+.privacy_body dt { font-weight: 500; }
+.privacy_body dd { margin: 0; color: var(--text-muted); }
+
+.privacy_body table { width: 100%; margin: 24px 0; border-collapse: collapse; }
+.privacy_body th, .privacy_body td { padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
+.privacy_body th:first-child { padding-right: 24px; }
+.privacy_body td { width: 40%; font-weight: 500; }
+.privacy_body thead th { padding-top: 0; border-color: var(--border); color: var(--text-muted); font-size: 13px; line-height: 20px; }
+.privacy_body th span { display: block; color: var(--text-muted); font-size: 13px; line-height: 20px; }
+.privacy_page .privacy_note { color: var(--text); }
+
+@media (max-width: 760px) {
+  .privacy_nav { padding: 0 16px; }
+  .privacy_page { padding: calc(var(--nav-h) + 12px) 12px 32px; }
+  .privacy_sheet { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; }
+  .privacy_head { margin-bottom: 24px; padding-bottom: 24px; }
+  .privacy_head h1 { font-size: 28px; line-height: 36px; }
+  .privacy_route { position: static; margin-bottom: 40px; }
+  .privacy_route li { padding-bottom: 16px; }
+}

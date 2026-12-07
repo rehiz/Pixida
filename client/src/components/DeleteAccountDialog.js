@@ -28,7 +28,7 @@ export default function DeleteAccountDialog({ onClose, onDeleted }) {
     <dialog ref={dialog} className="delete_dialog" onClose={onClose} aria-labelledby="delete_title">
       <form onSubmit={submit}>
         <h2 id="delete_title">Delete account</h2>
-        <p>This permanently deletes your account, notes, reviews and chat messages.</p>
+        <p>This permanently deletes your account, notes and reviews.</p>
         <label htmlFor="delete_password">Your password</label>
         <input
           id="delete_password"
