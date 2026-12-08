@@ -168,7 +168,7 @@ function Packing({ to, closed }) {
 
   return (
     <div className="panel_empty" role="status">
-      <Suitcase packed={ITEMS.slice(0, count)} closed={closed} />
+      <Suitcase packed={ITEMS.slice(0, count)} closed={closed} to={to} />
       <div>Looking for flights to {to?.toUpperCase()}</div>
     </div>
   );

@@ -72,7 +72,7 @@ export default function SearchForm({
 
   return (
     <div className={`search_div${compact ? " search_div--compact" : ""}`}>
-      {!compact && <Suitcase packed={[]} closed sticker={sticker} />}
+      {!compact && <Suitcase packed={[]} closed sticker={sticker} to={to} />}
       <form
         className="search_form"
         onSubmit={(e) => {
