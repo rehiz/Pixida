@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useKept } from "../useKept.js";
 import Suitcase from "./Suitcase.js";
 import { MdFlightTakeoff, MdFlightLand, MdFlight, MdExpandMore, MdOpenInNew, MdSchedule } from "react-icons/md";
 
@@ -173,11 +174,12 @@ function Packing({ to, closed }) {
   );
 }
 
-export default function FlightsPanel({ outbound, returnFlights, returnRequested, loading, error, searchError, from, to }) {
-  const [tab, setTab] = useState("outbound");
-  const [sort, setSort] = useState("best");
-  const [directOnly, setDirectOnly] = useState(false);
-  const [showAll, setShowAll] = useState(false);
+export default function FlightsPanel({ outbound, returnFlights, returnRequested, loading, error, searchError, searchId, from, to }) {
+  // Kept per search, so a new one starts without filters
+  const [tab, setTab] = useKept(`tab ${searchId}`, "outbound");
+  const [sort, setSort] = useKept(`sort ${searchId}`, "best");
+  const [directOnly, setDirectOnly] = useKept(`directOnly ${searchId}`, false);
+  const [showAll, setShowAll] = useKept(`showAll ${searchId}`, false);
   const [packing, setPacking] = useState(Boolean(loading));
 
   // Leave the suitcase up long enough to close

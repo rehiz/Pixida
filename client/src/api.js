@@ -49,3 +49,27 @@ export const deleteAccount = async (password) => {
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Could not delete the account");
 };
+
+// For pages behind the login: sends JSON, and fails with a message fit to show the user
+export async function request(url, method = "GET", body) {
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: body && { "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Can't reach Pixida. Check your connection and try again");
+  }
+  if (res.status === 401) {
+    window.location.href = "/";
+    throw new Error("Log in again to continue");
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data === null) {
+    const message = res.status < 500 && data?.message;
+    throw new Error(message || "Something went wrong on our side. Try again in a minute");
+  }
+  return data;
+}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "../css/Home.css";
 import "../css/Widgets.css";
+import { useKept } from "../useKept.js";
 import { useCurrentUser } from "../ProtectedRoute.js";
 import Navbar from "../components/Navbar.js";
 import SearchForm from "../components/SearchForm.js";
@@ -151,28 +152,29 @@ function ExampleTrip({ to }) {
 }
 
 export default function Home() {
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [date, setDate] = useState("");
-  const [returndate, setreturnDate] = useState("");
-  const [outboundFlights, setOutboundFlights] = useState(null);
-  const [returnFlights, setReturnFlights] = useState(null);
+  // Kept while visiting other pages, so coming back shows the same search
+  const [from, setFrom] = useKept("from", "");
+  const [to, setTo] = useKept("to", "");
+  const [date, setDate] = useKept("date", "");
+  const [returndate, setreturnDate] = useKept("returndate", "");
+  const [outboundFlights, setOutboundFlights] = useKept("outboundFlights", null);
+  const [returnFlights, setReturnFlights] = useKept("returnFlights", null);
   const [flightError, setFlightError] = useState("");   // the form needs fixing
-  const [searchError, setSearchError] = useState("");   // the search ran but has no flights to show
-  const [loading, setLoading] = useState(false);
-  const [weather,setWeather] = useState("");
+  const [searchError, setSearchError] = useKept("searchError", "");   // the search ran but has no flights to show
+  const [loading, setLoading] = useKept("loading", false);
+  const [weather, setWeather] = useKept("weather", "");
   const { username } = useCurrentUser();
-  const [sites,setSites] = useState([]);
-  const [sitesLoading, setSitesLoading] = useState(false);
-  const [weatherLoading,setWeatherLoading] = useState(false);
-  const [events,SetEvents] = useState([]);
-  const [eventsLoading,SetEventLoading] = useState(false);
-  const [returnError, setReturnError] = useState("");
+  const [sites, setSites] = useKept("sites", []);
+  const [sitesLoading, setSitesLoading] = useKept("sitesLoading", false);
+  const [weatherLoading, setWeatherLoading] = useKept("weatherLoading", false);
+  const [events, SetEvents] = useKept("events", []);
+  const [eventsLoading, SetEventLoading] = useKept("eventsLoading", false);
+  const [returnError, setReturnError] = useKept("returnError", "");
   // The search that produced the current results (the form can change afterwards)
-  const [trip, setTrip] = useState(null);
-  const [searchId, setSearchId] = useState(0);
-  const [view, setView] = useState("flights");
-  const [day, setDay] = useState(null);   // the day picked on the Destination tab; null is all of them
+  const [trip, setTrip] = useKept("trip", null);
+  const [searchId, setSearchId] = useKept("searchId", 0);
+  const [view, setView] = useKept("view", "flights");
+  const [day, setDay] = useKept("day", null);   // the day picked on the Destination tab; null is all of them
 
   const hasResults = Boolean(trip);
 
@@ -467,6 +469,7 @@ export default function Home() {
               <div className="dash_view" id="view-flights" role="tabpanel" aria-labelledby="tab-flights" hidden={view !== "flights"}>
                 <FlightsPanel
                   key={searchId}
+                  searchId={searchId}
                   outbound={outboundFlights}
                   returnFlights={returnFlights}
                   returnRequested={Boolean(trip.returndate)}

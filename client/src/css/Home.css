@@ -237,6 +237,15 @@ button { font: inherit; }
 .delete_actions button { height: 40px; padding: 0 16px; border: none; border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; }
 .delete_actions .danger { background: var(--danger); color: white; }
 
+/* Deleting a note or a review asks first */
+.ask_delete { flex-shrink: 0; height: 32px; padding: 0 10px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 13px; cursor: pointer; }
+.ask_delete:hover { background: #fef2f2; color: var(--danger); }
+.confirm_delete { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 13px; color: var(--text); }
+.confirm_delete [role="alert"], .form_error { color: var(--danger); }
+.form_error { font-size: 14px; }
+.ask_delete.danger { background: var(--danger); color: white; }
+.load_error { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; text-align: center; font-size: 14px; }
+
 .menu-divider { border-top: 1px solid var(--line); margin: 4px 6px; }
 
 @keyframes fadeIn {

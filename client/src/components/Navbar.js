@@ -4,6 +4,7 @@ import { FaRegCompass, FaBars } from "react-icons/fa";
 import { MdHome, MdCalendarMonth, MdRateReview, MdLogout, MdExpandMore, MdPrivacyTip, MdDeleteForever } from "react-icons/md";
 import DeleteAccountDialog from "./DeleteAccountDialog.js";
 import { logoutUser } from "../api.js";
+import { clearKept } from "../useKept.js";
 
 const LINKS = [
   { page: "home", label: "Home", icon: MdHome, path: "/home" },
@@ -28,6 +29,7 @@ export default function Navbar({ username, page }) {
   }, [menuOpen]);
 
   function leave() {
+    clearKept();
     localStorage.removeItem("chatHistory");
     localStorage.removeItem("ReplychatHistory");
     navigate("/", { replace: true });
@@ -45,14 +47,21 @@ export default function Navbar({ username, page }) {
 
   function go(link) {
     setMenuOpen(false);
-    navigate(link.path);
+    if (link.page !== page) navigate(link.path);
+  }
+
+  // The logo forgets the last search; the Home link goes back to it
+  function startOver() {
+    clearKept();
+    setMenuOpen(false);
+    navigate("/home");
   }
 
   const initial = (username || "?").charAt(0).toUpperCase();
 
   return (
     <nav className="navbar">
-      <button type="button" className="logo" onClick={() => go(LINKS[0])} aria-label="Pixida home">
+      <button type="button" className="logo" onClick={startOver} aria-label="Pixida, start a new search">
         <FaRegCompass />
         <span>Pixida</span>
       </button>
