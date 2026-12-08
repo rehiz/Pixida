@@ -1,6 +1,7 @@
 import { FaRegCompass } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import React, { useState } from "react";
+import Suitcase from "./components/Suitcase.js";
 import "./css/App.css";
 import "./css/Privacy.css";
 
@@ -26,6 +27,13 @@ function LoginSignup() {
   });
 
   const [error, setError] = useState("");
+  const [leaving, setLeaving] = useState(false);
+
+  // Let the suitcase close first
+  const goHome = () => {
+    setLeaving(true);
+    setTimeout(() => navigate("/home"), 900);
+  };
 
   const handleLoginChange = (e) => {
     setLoginForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -60,7 +68,7 @@ const handleToggle = () => {
       localStorage.removeItem("chatHistory");
       localStorage.removeItem("ReplychatHistory");
 
-      navigate("/home");
+      goHome();
     } catch (err) {
       setError(err.message);
     }
@@ -89,25 +97,23 @@ const handleToggle = () => {
 
       if (!res.ok) throw new Error(data.message || "Signup failed");
 
-      navigate("/home");
+      goHome();
     } catch (err) {
       setError(err.message);
     }
   };
 
-  const field = (form, onChange, name, label, type, autoComplete) => (
+  const form = showDiv ? signupForm : loginForm;
+  const field = (values, onChange, name, label, type, autoComplete) => (
     <label className="auth_field">
       {label}
-      <input type={type} name={name} value={form[name]} onChange={onChange} autoComplete={autoComplete} required />
+      <input type={type} name={name} value={values[name]} onChange={onChange} autoComplete={autoComplete} required />
     </label>
   );
 
   return (
     <div className="og_page">
-      {/* Plane window; the shade comes down while a password field has focus (App.css) */}
-      <div className="cabin_window" aria-hidden="true">
-        <div className="cabin_view"><div className="cabin_shade" /></div>
-      </div>
+      <Suitcase packed={Object.keys(form).filter((name) => form[name])} sock={Boolean(error)} closed={leaving} />
 
       <main className="auth">
         <div className="auth_brand"><FaRegCompass /> Pixida</div>
@@ -121,7 +127,7 @@ const handleToggle = () => {
             else handleLogin();
           }}
         >
-          <h1>{showDiv ? "Create your account" : "Welcome back"}</h1>
+          <h1>{showDiv ? "Pack for your first trip" : "Ready to go?"}</h1>
 
           {showDiv ? (
             <>
@@ -139,7 +145,7 @@ const handleToggle = () => {
 
           {error && <p className="auth_error" role="alert">{error}</p>}
 
-          <button type="submit" className="Submit-btn">{showDiv ? "Create account" : "Sign in"}</button>
+          <button type="submit" className="Submit-btn" disabled={leaving}>{showDiv ? "Create account" : "Sign in"}</button>
         </form>
 
         <div className="auth_stub">
