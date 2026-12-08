@@ -9,7 +9,6 @@ import weatherRouter from "./routes/weather.js";
 import siteseeing from "./routes/siteseeing.js";
 import event from "./routes/event.js";
 import AIassistant from "./routes/AIassistant.js";
-import translate from "./routes/translate.js";
 import reviews from "./routes/reviews.js";
 import notes from "./routes/notes.js";
 import cities from "./routes/cities.js";
@@ -29,6 +28,7 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],   // react-select and framer-motion inject styles
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       imgSrc: ["'self'", "data:", "https:"],   // airline logos, sights and event photos
+      connectSrc: ["'self'", "https://api.open-meteo.com", "https://api.mymemory.translated.net"],   // called from the browser: their free quota is per IP
       frameAncestors: ["'none'"],
       upgradeInsecureRequests: null,   // would break http://localhost in Safari
     },
@@ -49,7 +49,6 @@ app.use("/api/weather", weatherRouter);
 app.use("/api/siteseeing", siteseeing);
 app.use("/api/event", event);
 app.use("/api/AIassistant", AIassistant);
-app.use("/api/translate", translate);
 app.use("/api/reviews", reviews);
 app.use("/api/notes", notes);
 app.use("/api/cities", cities);

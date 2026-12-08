@@ -22,13 +22,16 @@ export default function TranslateWidget(){
         }
     
         const timer = setTimeout(async () => {
-          const res = await fetch("/api/translate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: translate_text, inputLang, outputLang }),
-          });
-          const data = await res.json();
-          SetTranslateOutput(res.ok ? data : "Translation is unavailable right now");
+          try {
+            const params = new URLSearchParams({ q: translate_text, langpair: `${inputLang}|${outputLang}` });
+            const res = await fetch(`https://api.mymemory.translated.net/get?${params}`, { signal: AbortSignal.timeout(10000) });
+            const data = await res.json();
+            // MyMemory can report an error inside a 200 response
+            if (!res.ok || Number(data.responseStatus) !== 200) throw new Error("Translate error");
+            SetTranslateOutput(data.responseData.translatedText);
+          } catch {
+            SetTranslateOutput("Translation is unavailable right now");
+          }
         },600);
         return () => clearTimeout(timer);
       },[translate_text,inputLang,outputLang]);
