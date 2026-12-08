@@ -1,7 +1,30 @@
 // Suitcase on the login page, and closed on the home page. `packed` lists the form fields that are filled in, one item each;
 // `sock` drops a sock over the side (an error), `closed` shuts the lid,
+// `to` is the airport it is going to: Abu Dhabi adds a basketball jersey,
 // `sticker` is an airport code to show instead of the compass. Motion is in App.css
-export default function Suitcase({ packed, sock, closed, sticker }) {
+// Draped over the top of the case
+function Jersey() {
+  const shape = "M236 212 L262 207 Q302 268 342 207 L368 212 Q362 254 390 272 Q386 330 394 382 Q372 392 350 384 T304 386 T258 384 T210 382 Q218 330 214 272 Q242 254 236 212Z";
+  return (
+    <g transform="translate(24 0) rotate(5 302 250)">
+      <g className="case_jersey">
+        <path d={shape} transform="translate(5 8)" fill="#082f49" opacity="0.25" />
+        {/* Inside of the back, seen through the neck */}
+        <path d="M262 207 Q302 222 342 207 Q302 268 262 207Z" fill="#8f1521" />
+        <path d={shape} fill="#d3212f" />
+        {/* White sides, hem and edges */}
+        <path d="M214 272 L230 262 Q236 325 228 386 L210 382 Q218 330 214 272ZM390 272 L374 262 Q368 325 376 388 L394 382 Q386 330 390 272Z" fill="#ffffff" />
+        <path d="M262 207 Q302 268 342 207M236 212 Q242 254 214 272M368 212 Q362 254 390 272" fill="none" stroke="#ffffff" strokeWidth="7" strokeLinecap="round" />
+        {/* Where the cloth bends over the edge, and two soft folds */}
+        <path d="M238 250 Q302 262 366 250" fill="none" stroke="#082f49" strokeWidth="5" opacity="0.14" />
+        <path d="M258 290 Q252 340 258 382M348 296 Q354 340 350 382" fill="none" stroke="#082f49" strokeWidth="5" strokeLinecap="round" opacity="0.14" />
+        <text x="302" y="354" textAnchor="middle" fontSize="80" fontWeight="700" fill="#ffffff">94</text>
+      </g>
+    </g>
+  );
+}
+
+export default function Suitcase({ packed, sock, closed, sticker, to }) {
   const item = (field) => `case_item${packed.includes(field) ? " packed" : ""}`;
 
   return (
@@ -75,6 +98,8 @@ export default function Suitcase({ packed, sock, closed, sticker }) {
           </>
         )}
       </g>
+
+      {to?.toUpperCase() === "AUH" && <Jersey />}
 
       {sock && (
         <g transform="translate(84 0)"><g className="case_sock">

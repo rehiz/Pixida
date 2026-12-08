@@ -37,6 +37,8 @@
 .closed .case_item.packed { transform: translateY(96px); transition: transform 0.3s ease-in; }
 
 .case_sock { transform-origin: 292px 244px; animation: flop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.case_jersey { transform-origin: 302px 230px; animation: drape 0.6s cubic-bezier(0.3, 1.35, 0.5, 1) both; }
+@keyframes drape { from { opacity: 0; transform: translateY(-120px) rotate(-14deg) scaleY(0.7); } }
 @keyframes flop { from { transform: scaleY(0); } }
 
 /* ---------- Form, on a luggage tag ---------- */
