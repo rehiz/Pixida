@@ -1,3 +1,4 @@
+import { clearKept } from "./useKept.js";
 import { FaRegCompass } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import React, { useState } from "react";
@@ -31,6 +32,7 @@ function LoginSignup() {
 
   // Let the suitcase close first
   const goHome = () => {
+    clearKept();   // someone else may have been logged in
     setLeaving(true);
     setTimeout(() => navigate("/home"), 900);
   };
