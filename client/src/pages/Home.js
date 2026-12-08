@@ -13,7 +13,6 @@ import AiWidget from "../components/AiWidget.js";
 import PageTransition from "../components/PageTransition.js";
 import ChatWidget from "../components/ChatWidget.js";
 import {
-  MdFlightTakeoff,
   MdArrowForward,
   MdErrorOutline,
   MdNightsStay,
@@ -32,12 +31,13 @@ const VIEWS = [
   { key: "destination", label: "Destination", Icon: MdPlace },
 ];
 
+// The details are made up, for the example trip
 const POPULAR = [
-  { city: "Rome", code: "FCO" },
-  { city: "Paris", code: "CDG" },
-  { city: "London", code: "LHR" },
-  { city: "Barcelona", code: "BCN" },
-  { city: "Amsterdam", code: "AMS" },
+  { city: "Rome", code: "FCO", lands: "09:40", duration: "2h 25m", price: 129, temps: [15, 14, 12], sights: ["Colosseum", "Pantheon", "Trevi Fountain"], event: "Jazz concert" },
+  { city: "Paris", code: "CDG", lands: "10:40", duration: "3h 25m", price: 148, temps: [9, 8, 7], sights: ["Eiffel Tower", "Louvre", "Notre-Dame"], event: "Ballet night" },
+  { city: "London", code: "LHR", lands: "10:15", duration: "4h", price: 156, temps: [10, 9, 8], sights: ["Tower Bridge", "Big Ben", "British Museum"], event: "West End musical" },
+  { city: "Barcelona", code: "BCN", lands: "10:25", duration: "3h 10m", price: 134, temps: [16, 15, 13], sights: ["Sagrada Família", "Park Güell", "Casa Batlló"], event: "Flamenco show" },
+  { city: "Amsterdam", code: "AMS", lands: "10:50", duration: "3h 35m", price: 162, temps: [8, 7, 6], sights: ["Rijksmuseum", "Anne Frank House", "Vondelpark"], event: "Light festival" },
 ];
 
 // "2026-12-12" -> "Sat 12 Dec"
@@ -99,41 +99,41 @@ function TripSummary({ trip, outbound, returnFlights, weather }) {
   );
 }
 
-// Static sample of what a search returns, shown before the first search
-function ExampleTrip() {
+// Sample of what a search returns, shown before the first search
+function ExampleTrip({ to }) {
+  const place = POPULAR.find((p) => p.code === to.toUpperCase()) || POPULAR[0];
+
   return (
     <section className="example" aria-label="Example trip">
-      <p className="example_label">Example: Athens → Rome</p>
+      <p className="example_label">Example: Athens → {place.city}</p>
       <div className="example_grid">
         <div className="example_cell">
           <h2 className="example_title">Flights</h2>
           <div className="flight-timeline">
             <div className="tl-point"><strong>08:15</strong><span>ATH</span></div>
             <div className="tl-track">
-              <span className="tl-duration">2h 25m</span>
+              <span className="tl-duration">{place.duration}</span>
               <div className="tl-line"><MdFlight className="tl-plane" /></div>
               <span className="tl-stops direct">Direct</span>
             </div>
-            <div className="tl-point tl-point--end"><strong>09:40</strong><span>FCO</span></div>
+            <div className="tl-point tl-point--end"><strong>{place.lands}</strong><span>{place.code}</span></div>
           </div>
-          <div className="price">€129<small>per person</small></div>
+          <div className="price">€{place.price}<small>per person</small></div>
         </div>
 
         <div className="example_cell">
           <h2 className="example_title">Weather</h2>
           <div className="example_days">
-            <div><span className="wd_weekday">Fri</span><WiDaySunny className="wd_icon" /><strong>15°</strong></div>
-            <div><span className="wd_weekday">Sat</span><WiCloudy className="wd_icon" /><strong>14°</strong></div>
-            <div><span className="wd_weekday">Sun</span><WiRain className="wd_icon" /><strong>12°</strong></div>
+            <div><span className="wd_weekday">Fri</span><WiDaySunny className="wd_icon" /><strong>{place.temps[0]}°</strong></div>
+            <div><span className="wd_weekday">Sat</span><WiCloudy className="wd_icon" /><strong>{place.temps[1]}°</strong></div>
+            <div><span className="wd_weekday">Sun</span><WiRain className="wd_icon" /><strong>{place.temps[2]}°</strong></div>
           </div>
         </div>
 
         <div className="example_cell">
           <h2 className="example_title">Sights</h2>
           <ul className="example_sights">
-            <li className="site-name">Colosseum</li>
-            <li className="site-name">Pantheon</li>
-            <li className="site-name">Trevi Fountain</li>
+            {place.sights.map((s) => <li key={s} className="site-name">{s}</li>)}
           </ul>
         </div>
 
@@ -146,7 +146,7 @@ function ExampleTrip() {
               <span className="edb-weekday">Sat</span>
             </div>
             <div className="event-info">
-              <span className="event-name">Jazz concert</span>
+              <span className="event-name">{place.event}</span>
               <span className="event-venue">City centre</span>
             </div>
           </div>
@@ -391,14 +391,9 @@ export default function Home() {
         <main className={`home ${hasResults ? "home--results" : "home--landing"}`}>
           {!hasResults && (
             <div className="hero">
-              <span className="hero_eyebrow">
-                <MdFlightTakeoff /> Your all-in-one travel planner
-              </span>
-              <h1 className="hero_title">
-                Plan your next trip <span className="hero_accent">in one place</span>
-              </h1>
+              <h1 className="hero_title">Where to next, {username}?</h1>
               <p className="hero_subtitle">
-                Flights, weather, sights and events — all from a single search.
+                Flights, weather, sights and events, all from a single search.
               </p>
             </div>
           )}
@@ -425,13 +420,13 @@ export default function Home() {
               <div className="popular">
                 <span className="popular_label">Popular:</span>
                 {POPULAR.map((p) => (
-                  <button key={p.code} type="button" className="popular_chip" onClick={() => setTo(p.code)}>
+                  <button key={p.code} type="button" className="popular_chip" aria-pressed={to.toUpperCase() === p.code} onClick={() => setTo(p.code)}>
                     {p.city} <span>{p.code}</span>
                   </button>
                 ))}
               </div>
 
-              <ExampleTrip />
+              <ExampleTrip to={to} />
             </>
           )}
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Suitcase from "./Suitcase.js";
 import { MdFlightTakeoff, MdFlightLand, MdEvent, MdSwapHoriz, MdSearch } from "react-icons/md";
 
 function AirportField({ id, label, icon: Icon, value, setValue, fetchSuggestions, placeholder }) {
@@ -66,8 +67,12 @@ export default function SearchForm({
     setTo(from);
   }
 
+  // Once the search is ready, the suitcase shows where it is going
+  const sticker = from && date && /^[a-z]{3}$/i.test(to) ? to.toUpperCase() : null;
+
   return (
     <div className={`search_div${compact ? " search_div--compact" : ""}`}>
+      {!compact && <Suitcase packed={[]} closed sticker={sticker} />}
       <form
         className="search_form"
         onSubmit={(e) => {
