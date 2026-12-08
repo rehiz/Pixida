@@ -69,3 +69,12 @@ test("openSights ranks Wikipedia places by page views and filters out non-sights
   assert.equal(sights[0].url, "https://en.wikipedia.org/wiki/Colosseum");
   assert.equal(sights[1].url, "https://en.wikipedia.org/wiki/Pantheon%2C_Rome");
 });
+
+test("fixWikimediaUrl asks for a small standard thumbnail", async () => {
+  const { fixWikimediaUrl } = await import("../routes/siteseeing.js");
+  const thumb = "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de";
+  assert.equal(fixWikimediaUrl(`${thumb}/A_20px-b.jpg/400px-A_20px-b.jpg`), `${thumb}/A_20px-b.jpg/330px-A_20px-b.jpg`);
+  assert.equal(fixWikimediaUrl(`${thumb}/A.tif/lossy-page1-400px-A.tif.jpg`), `${thumb}/A.tif/lossy-page1-330px-A.tif.jpg`);
+  assert.equal(fixWikimediaUrl("https://img/1.jpg"), "https://img/1.jpg");
+  assert.equal(fixWikimediaUrl(undefined), undefined);
+});
