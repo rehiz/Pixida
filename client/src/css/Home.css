@@ -283,23 +283,6 @@ button { font: inherit; }
   animation: fadeUp 0.6s var(--ease) both;
 }
 
-.hero_eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  margin-bottom: clamp(8px, 2vh, 18px);
-  border-radius: 999px;
-  background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  color: var(--primary);
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-}
-
 .hero_title {
   margin: 0 0 clamp(8px, 1.5vh, 14px);
   font-family: "Poppins", sans-serif;
@@ -309,16 +292,8 @@ button { font: inherit; }
   letter-spacing: -1.5px;
   color: var(--text);
   text-shadow: 0 2px 24px rgba(255, 255, 255, 0.6);
-}
-
-.hero_accent {
-  font-family: inherit;
-  white-space: nowrap;
-  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere; /* long usernames */
 }
 
 .hero_subtitle {
@@ -465,6 +440,9 @@ button { font: inherit; }
 .search_button:active { transform: translateY(0); }
 .search_button:disabled { filter: saturate(0.6); cursor: progress; }
 
+/* The suitcase from the login page, standing on the search bar */
+.search_div .suitcase { position: absolute; right: 40px; bottom: calc(100% - 6px); width: 170px; pointer-events: none; }
+
 /* Compact search bar above the results */
 .search_div--compact { max-width: none; animation: none; }
 .search_div--compact .search_form { padding: 10px; border-radius: 18px; box-shadow: var(--shadow); }
@@ -571,6 +549,7 @@ button { font: inherit; }
   cursor: pointer;
   transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
 }
+.popular_chip[aria-pressed="true"] { border-color: var(--primary); background: var(--glass-strong); color: var(--primary); }
 .popular_chip span { font-size: 11px; font-weight: 700; color: var(--primary); opacity: 0.8; }
 .popular_chip:hover { transform: translateY(-1px); background: var(--glass-strong); box-shadow: var(--shadow-sm); }
 
@@ -1359,6 +1338,7 @@ button { font: inherit; }
   .flights-panel { height: 75vh; min-height: 480px; }
   .dash_row { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   .sites-panel, .events-panel { height: 560px; }
+  .search_div .suitcase { display: none; } /* no room beside the headline */
   .search_form { flex-wrap: wrap; }
   .route_fields, .date_fields { flex: 1 1 100%; }
   .search_button { flex: 1 1 100%; }

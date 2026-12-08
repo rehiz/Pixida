@@ -43,3 +43,14 @@ test("results switch between Flights and Destination, and keep the flight filter
   await screen.findByText("No flights found for this date");
   vi.unstubAllGlobals();
 });
+
+test("before a search, greets the user and shows an example for the chosen city", () => {
+  render(<Home />);
+  expect(screen.getByRole("heading", { name: "Where to next, alice?" })).toBeTruthy();
+  expect(screen.getByText("Colosseum")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: /Paris/ }));
+  expect(screen.getByText("Example: Athens → Paris")).toBeTruthy();
+  expect(screen.getByText("Louvre")).toBeTruthy();
+  expect(screen.queryByText("Colosseum")).toBeNull();
+});

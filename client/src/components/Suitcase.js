@@ -1,6 +1,7 @@
-// Login illustration. `packed` lists the form fields that are filled in, one item each;
-// `sock` drops a sock over the side (an error), `closed` shuts the lid. Motion is in App.css
-export default function Suitcase({ packed, sock, closed }) {
+// Suitcase on the login page, and closed on the home page. `packed` lists the form fields that are filled in, one item each;
+// `sock` drops a sock over the side (an error), `closed` shuts the lid,
+// `sticker` is an airport code to show instead of the compass. Motion is in App.css
+export default function Suitcase({ packed, sock, closed, sticker }) {
   const item = (field) => `case_item${packed.includes(field) ? " packed" : ""}`;
 
   return (
@@ -61,9 +62,18 @@ export default function Suitcase({ packed, sock, closed }) {
       <rect x="194" y="290" width="92" height="30" rx="15" fill="none" stroke="#082f49" strokeWidth="10" />
       {/* Pixida compass sticker */}
       <g transform="rotate(-10 114 346)">
-        <circle cx="114" cy="346" r="30" fill="#ffffff" />
-        <circle cx="114" cy="346" r="20" fill="none" stroke="#0369a1" strokeWidth="4" />
-        <path d="M124 336 L118 350 L104 356 L110 342Z" fill="#0369a1" />
+        {sticker ? (
+          <>
+            <rect x="70" y="318" width="116" height="56" rx="10" fill="#ffffff" />
+            <text x="128" y="361" textAnchor="middle" fontSize="42" fontWeight="600" fill="#0369a1">{sticker}</text>
+          </>
+        ) : (
+          <>
+            <circle cx="114" cy="346" r="30" fill="#ffffff" />
+            <circle cx="114" cy="346" r="20" fill="none" stroke="#0369a1" strokeWidth="4" />
+            <path d="M124 336 L118 350 L104 356 L110 342Z" fill="#0369a1" />
+          </>
+        )}
       </g>
 
       {sock && (
