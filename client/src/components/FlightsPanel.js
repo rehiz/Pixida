@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Suitcase from "./Suitcase.js";
 import { MdFlightTakeoff, MdFlightLand, MdFlight, MdExpandMore, MdOpenInNew, MdSchedule } from "react-icons/md";
 
 const INITIAL_COUNT = 6;
@@ -151,24 +152,40 @@ function FlightRow({ flight, bookingUrl, badges }) {
   );
 }
 
-function SkeletonRows() {
+const ITEMS = ["email", "password", "username", "confirmPassword"];   // the suitcase's item names
+const CLOSE_MS = 600;
+
+// Shown during a search: the suitcase packs itself, then closes when the flights arrive
+function Packing({ to, closed }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (closed || count === ITEMS.length) return;
+    const timer = setTimeout(() => setCount(count + 1), 700);
+    return () => clearTimeout(timer);
+  }, [count, closed]);
+
   return (
-    <div className="flight-skeletons">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="skeleton-card">
-          <div className="skeleton-line" />
-          <div className="skeleton-line short" />
-        </div>
-      ))}
+    <div className="panel_empty" role="status">
+      <Suitcase packed={ITEMS.slice(0, count)} closed={closed} />
+      <div>Looking for flights to {to?.toUpperCase()}</div>
     </div>
   );
 }
 
-export default function FlightsPanel({ outbound, returnFlights, returnRequested, loading, error }) {
+export default function FlightsPanel({ outbound, returnFlights, returnRequested, loading, error, searchError, from, to }) {
   const [tab, setTab] = useState("outbound");
   const [sort, setSort] = useState("best");
   const [directOnly, setDirectOnly] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [packing, setPacking] = useState(Boolean(loading));
+
+  // Leave the suitcase up long enough to close
+  useEffect(() => {
+    if (!outbound) return;
+    const timer = setTimeout(() => setPacking(false), CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [outbound]);
 
   const data = tab === "return" ? returnFlights : outbound;
 
@@ -187,7 +204,7 @@ export default function FlightsPanel({ outbound, returnFlights, returnRequested,
   const visible = showAll ? list : list.slice(0, INITIAL_COUNT);
   const outPrice = cheapestPrice(outbound);
   const retPrice = cheapestPrice(returnFlights);
-  const tabLoading = tab === "outbound" ? loading && !outbound : returnRequested && !returnFlights && !error;
+  const tabLoading = !searchError && (tab === "outbound" ? packing : returnRequested && !returnFlights && !error);
 
   return (
     <section className="panel flights-panel">
@@ -202,17 +219,15 @@ export default function FlightsPanel({ outbound, returnFlights, returnRequested,
             <span className="tab_label">Outbound</span>
             {outPrice != null && <span className="tab_price">from €{outPrice}</span>}
           </button>
-          <button
+          {returnRequested && <button
             type="button" role="tab" aria-selected={tab === "return"}
             className={`flight_tab${tab === "return" ? " active" : ""}`}
             onClick={() => { setTab("return"); setShowAll(false); }}
-            disabled={!returnRequested}
-            title={returnRequested ? undefined : "Add a return date to see return flights"}
           >
             <MdFlightLand />
             <span className="tab_label">Return</span>
             {retPrice != null && <span className="tab_price">from €{retPrice}</span>}
-          </button>
+          </button>}
         </div>
 
         <div className="flight-controls">
@@ -238,8 +253,9 @@ export default function FlightsPanel({ outbound, returnFlights, returnRequested,
       </header>
 
       <div className="panel_body flight_list">
-        {tabLoading && <SkeletonRows />}
-        {tab === "return" && error && <div className="panel_empty">{error}</div>}
+        {tabLoading && <Packing key={tab} to={tab === "return" ? from : to} closed={Boolean(data)} />}
+        {searchError && <div className="panel_empty" role="alert"><div>{searchError}</div></div>}
+        {tab === "return" && error && !searchError && <div className="panel_empty">{error}</div>}
         {!tabLoading && data && list.length === 0 && (
           <div className="panel_empty">
             {directOnly ? "No direct flights on this date" : "No flights found for this date"}

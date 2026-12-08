@@ -46,3 +46,12 @@ export const weatherText = {
   .map(name => ({ name, code: getCode(name) }))
   .filter(c => c.code)               
   .sort((a, b) => a.name.localeCompare(b.name));
+
+// "2026-12-12" -> "Sat 12 Dec"
+export function formatDay(date) {
+  return new Date(date + "T00:00").toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
