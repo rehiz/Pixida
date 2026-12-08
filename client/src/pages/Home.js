@@ -5,7 +5,8 @@ import { useCurrentUser } from "../ProtectedRoute.js";
 import Navbar from "../components/Navbar.js";
 import SearchForm from "../components/SearchForm.js";
 import FlightsPanel, { cheapestPrice } from "../components/FlightsPanel.js";
-import WeatherSection from "../components/WeatherSection.js";
+import { formatDay } from "../components/constants.js";
+import WeatherSection, { tripDays } from "../components/WeatherSection.js";
 import SitesSection from "../components/SitesSection.js";
 import EventsSection from "../components/EventsSection.js";
 import TranslateWidget from "../components/TranslateWidget.js";
@@ -40,14 +41,7 @@ const POPULAR = [
   { city: "Amsterdam", code: "AMS", lands: "10:50", duration: "3h 35m", price: 162, temps: [8, 7, 6], sights: ["Rijksmuseum", "Anne Frank House", "Vondelpark"], event: "Light festival" },
 ];
 
-// "2026-12-12" -> "Sat 12 Dec"
-function formatDay(date) {
-  return new Date(date + "T00:00").toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-}
+const SEARCH_DOWN = "Flight search isn't working right now. Try again in a minute";
 
 function TripSummary({ trip, outbound, returnFlights, weather }) {
   const airports = outbound?.airports?.[0];
@@ -163,7 +157,8 @@ export default function Home() {
   const [returndate, setreturnDate] = useState("");
   const [outboundFlights, setOutboundFlights] = useState(null);
   const [returnFlights, setReturnFlights] = useState(null);
-  const [flightError, setFlightError] = useState("");
+  const [flightError, setFlightError] = useState("");   // the form needs fixing
+  const [searchError, setSearchError] = useState("");   // the search ran but has no flights to show
   const [loading, setLoading] = useState(false);
   const [weather,setWeather] = useState("");
   const { username } = useCurrentUser();
@@ -177,8 +172,9 @@ export default function Home() {
   const [trip, setTrip] = useState(null);
   const [searchId, setSearchId] = useState(0);
   const [view, setView] = useState("flights");
+  const [day, setDay] = useState(null);   // the day picked on the Destination tab; null is all of them
 
-  const hasResults = Boolean(outboundFlights || loading);
+  const hasResults = Boolean(trip);
 
   // Results are laid out to fit the screen, so bring the dashboard into view
   useEffect(() => {
@@ -241,7 +237,7 @@ export default function Home() {
     const daysAway = (d - today) / (1000 * 60 * 60 * 24);
   
     if (daysAway > 14) {
-      setWeather({ error: "Cannot predict weather more than 14 days away" });
+      setWeather({ error: "The forecast only covers the next 14 days" });
       setWeatherLoading(false);
       return;
     }
@@ -290,7 +286,7 @@ export default function Home() {
 
       const data = await res.json();
       if(desiredEnd > maxForecast ){
-        data.notice = "Forecast clamped to 14 days from today";
+        data.notice = "The forecast only covers the next 14 days";
       }
       setWeather(data);
     } catch (err) {
@@ -321,17 +317,21 @@ export default function Home() {
 
 
 
+  // What to tell the user when the server has no flights for this search
+  function explain(message) {
+    if (message?.startsWith("No flights found")) {
+      return `No flights from ${from.toUpperCase()} to ${to.toUpperCase()} on ${formatDay(date)}. Try another date`;
+    }
+    return !message || message === "Server Error" ? SEARCH_DOWN : message;
+  }
+
   // Searches the available outbound/return flights.
   async function search() {
+    let gotOutbound = false;
     try {
-      setOutboundFlights(null);
-      setReturnFlights(null);
       setFlightError("");
-      setWeather(null);
-      setSites([]);
-      SetEvents([]);
-      setReturnError("");
 
+      // Checked before clearing anything, so a mistake in the form keeps the current results
       if (!from || !to || !date) {
         setFlightError("Please fill in From, To, and Date");
         return;
@@ -342,9 +342,17 @@ export default function Home() {
         return;
       }
 
+      setOutboundFlights(null);
+      setReturnFlights(null);
+      setSearchError("");
+      setWeather(null);
+      setSites([]);
+      SetEvents([]);
+      setReturnError("");
       setTrip({ from, to, date, returndate });
       setSearchId((n) => n + 1);
       setView("flights");
+      setDay(null);
       setLoading(true);
 
       // Destination info doesn't depend on the flights, so load it alongside them
@@ -356,10 +364,11 @@ export default function Home() {
       const outData = await outRes.json();
       if (outRes.status === 401) return handleUnauthorized();
       if (!outRes.ok) {
-        setFlightError((outData.message).replace("flights","results"));
+        setSearchError(explain(outData.message));
         return;
       }
       setOutboundFlights(outData);
+      gotOutbound = true;
       setLoading(false);  
 
       // Return
@@ -374,6 +383,8 @@ export default function Home() {
       }
     } catch (err) {
       console.log(err);
+      if (gotOutbound) setReturnError(SEARCH_DOWN);
+      else setSearchError(SEARCH_DOWN);
     } finally {
       setLoading(false);
     }
@@ -461,6 +472,9 @@ export default function Home() {
                   returnRequested={Boolean(trip.returndate)}
                   loading={loading}
                   error={returnError}
+                  searchError={searchError}
+                  from={trip.from}
+                  to={trip.to}
                 />
               </div>
 
@@ -468,17 +482,22 @@ export default function Home() {
                 <WeatherSection
                   weather={weather}
                   weatherLoading={weatherLoading || (loading && !outboundFlights)}
-                  city={arrivalCity}
+                  days={tripDays(trip.date, trip.returndate)}
+                  events={events}
+                  day={day}
+                  setDay={setDay}
                 />
                 <div className="dash_row">
+                  <EventsSection
+                    events={events}
+                    eventsLoading={eventsLoading || (loading && !outboundFlights)}
+                    day={day}
+                    setDay={setDay}
+                  />
                   <SitesSection
                     sites={sites}
                     sitesLoading={sitesLoading || (loading && !outboundFlights)}
                     city={arrivalCity}
-                  />
-                  <EventsSection
-                    events={events}
-                    eventsLoading={eventsLoading || (loading && !outboundFlights)}
                   />
                 </div>
               </div>

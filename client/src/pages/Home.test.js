@@ -54,3 +54,30 @@ test("before a search, greets the user and shows an example for the chosen city"
   expect(screen.getByText("Louvre")).toBeTruthy();
   expect(screen.queryByText("Colosseum")).toBeNull();
 });
+
+test("a search without flights stays on the results, with the destination still there", async () => {
+  window.scrollTo = () => {};
+  vi.stubGlobal("fetch", async (url) => {
+    const failed = url.startsWith("/api/flights");
+    return { ok: !failed, status: failed ? 400 : 200, json: async () => (failed ? { message: "No flights found for this route and date" } : []) };
+  });
+  render(<Home />);
+  fireEvent.click(screen.getByText("fill"));
+  fireEvent.click(screen.getByText("search"));
+
+  await screen.findByText(/^No flights from ATH to FCO on .*Try another date$/);
+  expect(screen.queryByRole("status")).toBeNull();
+  fireEvent.click(screen.getByRole("tab", { name: "Destination" }));
+  expect(screen.getByRole("heading", { name: /Weather/ })).toBeTruthy();
+  vi.unstubAllGlobals();
+});
+
+test("a search that can't reach the server says so instead of loading forever", async () => {
+  window.scrollTo = () => {};
+  vi.stubGlobal("fetch", async () => { throw new Error("offline"); });
+  render(<Home />);
+  fireEvent.click(screen.getByText("fill"));
+  fireEvent.click(screen.getByText("search"));
+  await screen.findByText(/Flight search isn't working right now/);
+  vi.unstubAllGlobals();
+});

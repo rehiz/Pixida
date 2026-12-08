@@ -76,9 +76,9 @@ test("details show each leg and the layover", () => {
   expect(within(lufthansa).getByText(/2h 5m layover · Munich Airport/)).toBeInTheDocument();
 });
 
-test("the return tab is disabled without a return date and shows its error otherwise", () => {
+test("the return tab is hidden without a return date and shows its error otherwise", () => {
   const { rerender } = render(<FlightsPanel outbound={outbound} returnRequested={false} />);
-  expect(screen.getByRole("tab", { name: /return/i })).toBeDisabled();
+  expect(screen.queryByRole("tab", { name: /return/i })).toBeNull();
 
   rerender(<FlightsPanel outbound={outbound} returnRequested error="No return flights found" />);
   fireEvent.click(screen.getByRole("tab", { name: /return/i }));

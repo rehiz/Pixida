@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import EventsSection, { groupEvents } from "./EventsSection";
 
 const show = (id, name, venue, localDate) => ({
@@ -36,4 +36,25 @@ test("renders one card per group with its first date and extra dates", () => {
 test("shows an empty state when there are no events", () => {
   render(<EventsSection events={[]} eventsLoading={false} />);
   expect(screen.getByText("No events found for these dates")).toBeInTheDocument();
+});
+
+test("a picked day lists its events by time, including later dates of a show", () => {
+  const setDay = vi.fn();
+  const late = show("d1", "Early Film", "Cinema", "2026-12-17");
+  late.dates.start.localTime = "15:30:00";
+  const { rerender } = render(<EventsSection events={[...events, late]} day="2026-12-17" setDay={setDay} />);
+  expect(screen.getByRole("heading", { name: "Events on Thu 17 Dec" })).toBeInTheDocument();
+  expect(screen.getAllByRole("link").map((a) => a.querySelector(".event-name").textContent)).toEqual(["Early Film", "Tosca"]);
+
+  rerender(<EventsSection events={events} day="2026-12-19" setDay={setDay} />);
+  fireEvent.click(screen.getByRole("button", { name: "Show all days" }));
+  expect(setDay).toHaveBeenCalledWith(null);
+});
+
+test("events without a date or time still show", () => {
+  const tba = show("t", "Mystery Gig", "Club");
+  tba.dates.start = {};
+  render(<EventsSection events={[tba]} />);
+  expect(screen.getByText("Date to be announced")).toBeInTheDocument();
+  expect(screen.getByText("Time TBA")).toBeInTheDocument();
 });

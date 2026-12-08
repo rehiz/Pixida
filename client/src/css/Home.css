@@ -69,6 +69,9 @@ body::before {
 
 button { font: inherit; }
 
+/* Read by screen readers only */
+.sr_only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Scrollbars */
 * { scrollbar-width: thin; scrollbar-color: rgba(3, 105, 161, 0.3) transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -695,7 +698,7 @@ button { font: inherit; }
 .dash_row {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 14px;
 }
 
@@ -738,9 +741,9 @@ button { font: inherit; }
   font-size: 16px;
   font-weight: 700;
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  min-width: 0;
+  overflow-wrap: anywhere; /* long city names wrap */
 }
 .section_icon { flex-shrink: 0; font-size: 20px; color: var(--primary); }
 
@@ -751,14 +754,6 @@ button { font: inherit; }
   color: var(--primary);
   font-size: 12px;
   font-weight: 700;
-}
-
-.panel_note {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--text-muted);
 }
 
 .panel_empty {
@@ -777,14 +772,15 @@ button { font: inherit; }
 }
 .panel_empty div { font-weight: 600; color: var(--text); }
 .panel_empty small { font-size: 12px; }
+.panel_empty .suitcase { flex: none; width: 240px; }
 .panel_empty .empty_icon { font-size: 40px; color: var(--primary); opacity: 0.6; }
-.panel_empty--inline { min-height: 0; height: auto; padding: 18px; width: 100%; }
 
 /* ---------- Flights panel ---------- */
 
 .flight_tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -807,18 +803,14 @@ button { font: inherit; }
   transition: background 0.2s, color 0.2s, box-shadow 0.2s;
 }
 .flight_tab svg { font-size: 18px; }
-.flight_tab:hover:not(:disabled) { color: var(--primary); }
+.flight_tab:hover { color: var(--primary); }
 .flight_tab.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
-.flight_tab:disabled { opacity: 0.45; cursor: not-allowed; }
 .tab_price {
   white-space: nowrap;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--primary-tint);
-  color: var(--primary);
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
 }
-.flight_tab.active .tab_price { background: var(--primary); color: white; }
 
 .flight-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
@@ -1016,8 +1008,9 @@ button { font: inherit; }
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 6px 0;
-  padding: 6px 10px;
+  width: fit-content;
+  margin: 6px 0 6px 52px;
+  padding: 4px 10px;
   border-radius: 8px;
   background: #fef3c7;
   color: #92400e;
@@ -1039,8 +1032,6 @@ button { font: inherit; }
 }
 .show_more_btn:hover { background: var(--primary-tint); }
 
-.flight-skeletons { display: flex; flex-direction: column; gap: 10px; }
-
 /* ---------- Weather strip ---------- */
 
 .weather_strip {
@@ -1059,6 +1050,7 @@ button { font: inherit; }
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  font-size: small;
   min-height: 100px;
   padding: 10px 8px;
   border-radius: 14px;
@@ -1067,7 +1059,15 @@ button { font: inherit; }
   text-align: center;
   transition: transform 0.2s var(--ease), box-shadow 0.2s;
 }
-.weather_day:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+button.weather_day { color: var(--text); line-height: 1.5; cursor: pointer; }
+.weather_day:hover { border-color: var(--primary); }
+.weather_day[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-tint); box-shadow: inset 0 0 0 1px var(--primary); }
+.weather_day:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.wd_events { margin-top: auto; font-size: 12px; font-weight: 600; color: var(--primary); white-space: nowrap; }
+.weather_day--all { justify-content: center; }
+.weather_day--all .wd_events { margin-top: 0; }
+.wd_icon--loading { width: 28px; height: 28px; border-radius: 50%; }
+.weather_note { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0 14px 10px; font-size: 13px; color: var(--text-muted); }
 .wd_weekday { font-size: 13px; font-weight: 700; color: var(--text); }
 .wd_date { font-size: 11px; font-weight: 600; color: var(--text-muted); }
 .wd_icon { font-size: 40px; color: var(--primary); margin: 2px 0; }
@@ -1076,32 +1076,34 @@ button { font: inherit; }
 .wd_temps span { font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .wd_rain { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; color: var(--primary); }
 .wd_rain svg { font-size: 16px; }
-.wd_rain.dry { color: #94a3b8; }
+.wd_rain.dry { color: #64748b; }
 
 /* ---------- Sights grid ---------- */
 
 .sites-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  gap: 14px 12px;
 }
 
-.site {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: inherit;
-  text-decoration: none;
-  transition: transform 0.2s var(--ease), box-shadow 0.2s;
-}
-.site:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.site { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.site:hover .site-name { color: var(--primary); }
+/* The first sight leads with a large photo */
+.sites-grid .site:first-child:not(.site--skeleton) { grid-column: span 2; grid-row: span 2; }
+.sites-grid .site:first-child .site-media { flex: 1; min-height: 180px; }
+.sites-grid .site:first-child .site-image { position: absolute; inset: 0; }
+.sites-grid .site:first-child .site-name { font-size: 16px; }
 
-.site-media { position: relative; aspect-ratio: 16 / 10; background: var(--primary-tint); overflow: hidden; }
-.site-image { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s var(--ease); }
-.site:hover .site-image { transform: scale(1.06); }
+.site-media { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; background: var(--primary-tint); overflow: hidden; }
+.site-image { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Same as the event photos: grows over its neighbours. The large one needs less */
+.site-media { transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease); }
+@media (hover: hover) {
+  .site-media:hover,
+  .site:focus-visible .site-media { z-index: 1; transform: scale(1.5); box-shadow: var(--shadow); }
+  .sites-grid .site:first-child .site-media:hover,
+  .sites-grid .site:first-child:focus-visible .site-media { transform: scale(1.15); }
+}
 
 .site-rate {
   position: absolute;
@@ -1121,7 +1123,7 @@ button { font: inherit; }
 }
 .site-rate svg { color: #fbbf24; font-size: 13px; }
 
-.site-info { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 10px; min-width: 0; }
+.site-info { display: flex; flex-direction: column; gap: 2px; padding: 6px 2px 0; min-width: 0; }
 .site-name {
   font-size: 13px;
   font-weight: 700;
@@ -1132,26 +1134,26 @@ button { font: inherit; }
   overflow: hidden;
 }
 .site-kind { font-size: 11px; color: var(--text-muted); text-transform: capitalize; }
-.site--skeleton { aspect-ratio: 4 / 3.4; }
+.site--skeleton { border-radius: 12px; aspect-ratio: 4 / 3.4; }
 
 /* ---------- Events list ---------- */
 
-.events-list { display: flex; flex-direction: column; gap: 8px; }
+.event_day + .event_day { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+.event_day h3 { margin: 0; padding: 4px 8px; font-size: 14px; font-weight: 600; color: var(--primary); }
 
 .event {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) auto;
-  align-items: center;
   gap: 12px;
-  padding: 10px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 10px;
   color: inherit;
   text-decoration: none;
-  transition: transform 0.2s var(--ease), box-shadow 0.2s, border-color 0.2s;
 }
-.event:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: rgba(3, 105, 161, 0.35); }
+.event + .event { border-top: 1px solid var(--line); }
+.event:hover { background: var(--surface); }
+.event:hover .event-name { color: var(--primary); }
+.event-time { font-size: 15px; font-weight: 600; line-height: 21px; font-variant-numeric: tabular-nums; }
 
 .event-date-badge {
   display: flex;
@@ -1210,33 +1212,26 @@ button { font: inherit; }
 .event-tag--genre { background: var(--primary-tint); color: var(--primary); }
 
 .event-image {
-  width: 76px;
-  height: 56px;
+  position: relative;
+  width: 128px;
+  height: 72px;
   object-fit: cover;
   border-radius: 10px;
+  transform-origin: right center;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
-.event--skeleton { height: 78px; margin-bottom: 8px; border: none; }
+/* Grows over the text beside it, so nothing moves */
+.event-image:hover,
+.event:focus-visible .event-image { z-index: 1; transform: scale(1.5); box-shadow: var(--shadow); }
+.event.event--skeleton { height: 78px; margin-bottom: 8px; border: none; }
 
 /* ---------- Skeletons ---------- */
 
-.skeleton-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.skeleton-line,
 .skeleton-block {
   background: linear-gradient(90deg, #e2edf5 25%, #f4f9fc 50%, #e2edf5 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
-.skeleton-line { width: 100%; height: 14px; border-radius: 6px; }
-.skeleton-line.short { width: 60%; }
-.weather_day.skeleton-block { border-color: transparent; }
 
 @keyframes shimmer {
   0% { background-position: 200% 0; }
@@ -1279,10 +1274,13 @@ button { font: inherit; }
 /* Wide screens: the flights panel has the full width, so one header row and roomier cards */
 @media (min-width: 1101px) {
   .flights-panel .panel_head { flex-direction: row; align-items: center; gap: 20px; }
-  .flights-panel .flight_tabs { flex: 0 0 440px; }
+  .flights-panel .flight_tabs { flex: 0 0 auto; }
+  .flights-panel .flight_tab { min-width: 200px; }
   .flights-panel .flight-controls { flex: 1; }
-  .flights-panel .flight-card { gap: 8px 24px; padding: 16px 24px; }
-  .flights-panel .flight-side { padding-left: 24px; }
+  .flights-panel .flight-card { gap: 8px 24px; padding: 10px 24px; }
+  /* Price beside the buttons: shorter rows, and prices that line up */
+  .flights-panel .flight-side { flex-direction: row; align-items: center; gap: 24px; padding-left: 24px; }
+  .flights-panel .price { min-width: 88px; font-variant-numeric: tabular-nums; }
   /* Airline on the left, so the route line stays short */
   .flights-panel .flight-main {
     display: grid;
@@ -1293,10 +1291,10 @@ button { font: inherit; }
   .flights-panel .tl-point { min-width: 64px; font-variant-numeric: tabular-nums; }
 
   /* Weather as a slim strip: day, icon and temperatures side by side */
-  .weather_strip { grid-auto-columns: minmax(max-content, 1fr); padding: 8px; }
+  .weather_strip { grid-auto-columns: minmax(max-content, 1fr); min-height: 0; padding: 8px; }
   .weather_day {
     display: grid;
-    grid-template: "weekday icon temps" auto "date icon rain" auto / auto auto auto;
+    grid-template: "weekday icon temps" auto "date icon rain" auto "events events events" auto / auto auto auto;
     align-content: center;
     align-items: center;
     justify-content: center;
@@ -1312,24 +1310,20 @@ button { font: inherit; }
   .weather_day .wd_temps { grid-area: temps; }
   .weather_day .wd_temps strong { font-size: 15px; }
   .weather_day .wd_rain { grid-area: rain; }
+  .weather_day .wd_events { grid-area: events; justify-self: center; }
+  /* Without a forecast there is nothing to put beside the day */
+  .weather_day:not(:has(.wd_icon)) { display: flex; justify-content: center; gap: 0; }
+  .weather_day:not(:has(.wd_icon)) .wd_events { align-self: center; margin-top: 0; }
 }
-/* Room to center the route in the card, and for the weather title beside the days */
+/* Small laptops: narrower days, so a full week fits. The icon still shows rain */
+@media (min-width: 1101px) and (max-width: 1399px) {
+  .weather_day { grid-template: "weekday icon" auto "date icon" auto "temps temps" auto "events events" auto / auto auto; }
+  .weather_day .wd_temps { justify-self: center; }
+  .weather_day .wd_rain { display: none; }
+}
+/* Room to center the route in the card */
 @media (min-width: 1400px) {
   .flights-panel .flight-main { grid-template-columns: minmax(180px, 1fr) 420px minmax(0, 0.6fr); }
-  .weather-panel { flex-direction: row; }
-  .weather-panel .panel_head {
-    flex: 0 0 auto;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 4px;
-    max-width: 240px;
-    padding: 8px 16px;
-    border-bottom: none;
-    border-right: 1px solid var(--line);
-  }
-  .weather-panel .section_title { max-width: 100%; }
-  .weather-panel .weather_strip { flex: 1; min-width: 0; }
 }
 
 /* Tablet: leave the one-screen layout and let panels flow, each with a capped height */

@@ -11,6 +11,20 @@ function showOriginal({ currentTarget: img }) {
   img.src = img.src.replace(/\/commons\/thumb\/(\w+\/\w+\/[^/]+)\/[^/]+$/, "/commons/$1");
 }
 
+// Picks where the photo grows from, so it stays inside the panel: from the left edge
+// in the left column, the right edge in the right one, and so on
+function aimGrowth({ currentTarget: site }) {
+  const media = site.querySelector(".site-media");
+  const photo = media.getBoundingClientRect();
+  const panel = site.closest(".panel_body").getBoundingClientRect();
+  const share = (gap, room) => `${Math.round(Math.min(1, Math.max(0, room > 0 ? gap / room : 0.5)) * 100)}%`;
+  const pad = 12;   // .panel_body padding
+  media.style.transformOrigin =
+    share(photo.left - panel.left - pad, panel.width - photo.width - 2 * pad) + " " +
+    share(photo.top - panel.top - pad, panel.height - photo.height - 2 * pad);
+}
+
+// The first sight is shown larger, so it gets the next standard Wikimedia size up
 export default function SitesSection({ sites, sitesLoading, city }) {
   return (
     <section className="panel sites-panel">
@@ -39,9 +53,9 @@ export default function SitesSection({ sites, sitesLoading, city }) {
         {!sitesLoading && sites.length > 0 && (
           <div className="sites-grid">
             {sites.map((s, i) => (
-              <a key={s.xid} href={s.url} target="_blank" rel="noopener noreferrer" className="site" title={s.description}>
+              <a key={s.xid} href={s.url} target="_blank" rel="noopener noreferrer" className="site" title={s.description} onMouseEnter={aimGrowth} onFocus={aimGrowth}>
                 <div className="site-media">
-                  {s.image && <img src={s.image} alt="" className="site-image" decoding="async" onError={showOriginal} loading={i < 12 ? "eager" : "lazy"} />}
+                  {s.image && <img src={i === 0 ? s.image.replace(/([/-])330px-/, "$1500px-") : s.image} alt="" className="site-image" decoding="async" onError={showOriginal} loading={i < 12 ? "eager" : "lazy"} />}
                   {s.rate && (
                     <span className="site-rate">
                       <MdStar /> {stars(s.rate)}
