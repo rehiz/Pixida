@@ -4,15 +4,44 @@
   height: 100dvh;
   min-height: 560px;
   padding: calc(var(--nav-h) + 16px) 24px 24px;
-  display: flex;
-}
-
-.calendar {
-  flex: 1;
-  min-width: 0;
-  max-width: 1640px;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 300px;
+  gap: 16px;
+  max-width: 1688px;
   margin: 0 auto;
 }
+
+/* ---------- Coming up ---------- */
+
+.upcoming { align-self: start; max-height: 100%; }
+.upcoming .panel_head { padding-block: 18px; }
+.upcoming .panel_body { padding: 8px; }
+.upcoming_note {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.upcoming_note:hover { background: var(--primary-tint); }
+.upcoming_day { color: var(--primary); font-size: 13px; font-weight: 600; }
+.upcoming_text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* ---------- Month ---------- */
+
 
 .calendar.panel { border: none; }
 .calendar .panel_head { background: var(--primary); border-bottom: none; }
@@ -78,8 +107,13 @@
   cursor: pointer;
   transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
-.date-cell:hover { background: var(--primary-tint); }
-.date-cell:hover,
+.date-cell.past { border-color: transparent; background: rgba(255, 255, 255, 0.45); }
+.date-cell.past .date-num { color: var(--text-muted); }
+.date-cell.has-note { border-color: transparent; background: #cdeafd; }
+.date-cell.past.has-note { background: var(--primary-tint); }
+.date-cell:disabled { cursor: default; }
+.date-cell:hover:not(:disabled, .has-note) { background: var(--primary-tint); }
+.date-cell:hover:not(:disabled),
 .date-cell.selected { border-color: var(--primary); }
 
 .date-num {
@@ -104,6 +138,7 @@
   margin: 0 8px;
   color: var(--text);
   font-size: 13px;
+  font-weight: 500;
   line-height: 18px;
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -135,6 +170,7 @@
 }
 .modal_top,
 .modal_bottom { display: flex; align-items: center; justify-content: space-between; }
+.modal_bottom { flex-wrap: wrap; gap: 8px; }
 .card_day { margin: 0; color: var(--primary-dark); font-size: 18px; line-height: 28px; font-weight: 600; }
 
 .note_text {
@@ -152,8 +188,8 @@
 .note_text::placeholder { color: #64748b; }
 .note_text:focus { border-color: var(--primary); outline: 1px solid var(--primary); }
 
-.delete_note,
 .save_note {
+  flex-shrink: 0;
   height: 40px;
   padding: 0 16px;
   border: none;
@@ -163,12 +199,17 @@
   cursor: pointer;
   transition: background-color 0.15s var(--ease);
 }
-.delete_note { background: transparent; color: var(--danger); }
-.delete_note:hover { background: #fef2f2; }
+.save_note:disabled { opacity: 0.5; cursor: default; }
 .save_note { margin-left: auto; background: var(--primary); color: white; }
-.save_note:hover { background: var(--primary-dark); }
+.save_note:hover:enabled { background: var(--primary-dark); }
+
+/* The list moves under the month */
+@media (max-width: 1100px) {
+  .calendar_page { height: auto; grid-template: 620px auto / minmax(0, 1fr); }
+}
 
 @media (max-width: 760px) {
+  .calendar_page { grid-template-rows: 440px auto; gap: 12px; }
   .calendar_page { padding: calc(var(--nav-h) + 12px) 12px 12px; }
   .days, .dates { gap: 2px; padding-left: 4px; padding-right: 4px; }
   .day-name { padding: 8px 0; text-align: center; font-size: 12px; }

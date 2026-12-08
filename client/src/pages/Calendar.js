@@ -1,6 +1,9 @@
 import Navbar from "../components/Navbar.js"
 import { useCurrentUser } from "../ProtectedRoute.js";
 import { useState,useEffect } from "react";
+import { request } from "../api.js";
+import ConfirmDelete from "../components/ConfirmDelete.js";
+import { formatDay } from "../components/constants.js";
 import PageTransition from "../components/PageTransition.js";
 import { MdChevronLeft, MdChevronRight, MdClose } from "react-icons/md";
 import "../css/Calendar.css"
@@ -10,12 +13,21 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTHS = ["January","February","March","April","May","June",
                  "July","August","September","October","November","December"];
 
+// Keys are "year-month-day" with a 0-based month
+function keyToDate(key){
+    return new Date(...key.split("-").map(Number));
+}
+
 export default function Calendar(){
     const { username } = useCurrentUser();
     const today = new Date();
     const [year,setYear] = useState(today.getFullYear());
     const [month,setMonth] = useState(today.getMonth());
     const [notes,setNotes] = useState({});
+    const [loaded,setLoaded] = useState(false);
+    const [loadError,setLoadError] = useState("");
+    const [saveError,setSaveError] = useState("");
+    const [saving,setSaving] = useState(false);
     const [selectedDay,setSelectedDay] = useState(null);
     const [noteText,setNoteText] = useState("");
     // Days in this month
@@ -57,74 +69,74 @@ export default function Calendar(){
       },[selectedDay,notes]);
 
     async function save_note(){
-        if (!noteText.trim()) return;
+        const text = noteText.trim();
+        if (!text && !notes[selectedDay]) return;
+        setSaving(true);
+        setSaveError("");
         try{
-            const res = await fetch("/api/notes",{
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({date:selectedDay,text:noteText })
-            });
-            if (res.status === 401) {
-                window.location.href = "/";
-                return;
-              }
-            if (!res.ok) return alert((await res.json()).message || "Could not save the note");
-            setNotes(prev => ({ ...prev, [selectedDay]: noteText }));
-            setSelectedDay(null);
-            setNoteText("");
+            if (text) {
+                await request("/api/notes", "POST", { date: selectedDay, text: noteText });
+                setNotes(prev => ({ ...prev, [selectedDay]: noteText }));
+                closeNote();
+            } else {
+                await delete_note();   // saved with nothing in it
+            }
         }catch(err){
-            console.log(err);
+            setSaveError(err.message);
+        }finally{
+            setSaving(false);
         }
     }
 
     async function delete_note(){
-        try{
-            const res = await fetch(`/api/notes/${selectedDay}`,{
-                method: "DELETE",
-                });
-            if (res.status === 401) {
-                window.location.href = "/";
-                return;
-            }
-            setSelectedDay(null);
-            setNoteText("");
-            fetch_notes();
-        }catch(err){
-            console.log(err); 
-        }
+        await request(`/api/notes/${selectedDay}`, "DELETE");
+        setNotes(({ [selectedDay]: _, ...rest }) => rest);
+        closeNote();
     }
-    
 
     async function fetch_notes(){
+        setLoadError("");
         try{
-            const res = await fetch("/api/notes",{
-            method: "GET",
-            });
-            if (res.status === 401) {
-                window.location.href = "/";
-                return;
-              }
-            const data = await res.json();
-            const map = {};
-            data.forEach(n => { map[n.date] = n.text; });
-            setNotes(map);
+            const data = await request("/api/notes");
+            setNotes(Object.fromEntries(data.map(n => [n.date, n.text])));
+            setLoaded(true);
         }catch(err){
-            console.log(err);
+            setLoadError(err.message);
         }
     }
 
     function closeNote(){
         setSelectedDay(null);
         setNoteText("");
+        setSaveError("");
     }
 
-    // Keys are "year-month-day" with a 0-based month
+    function openDay(key){
+        const date = keyToDate(key);
+        setYear(date.getFullYear());
+        setMonth(date.getMonth());
+        setSelectedDay(key);
+    }
+
     function formatKey(key){
         const [y,m,d] = key.split("-");
         return `${d} ${MONTHS[m]} ${y}`;
     }
 
     const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+    const todayStart = keyToDate(todayKey);
+
+    const upcoming = Object.keys(notes)
+        .filter(key => keyToDate(key) >= todayStart)
+        .sort((a,b) => keyToDate(a) - keyToDate(b))
+        .slice(0, 6);
+
+    function upcomingLabel(key){
+        if (key === todayKey) return "Today";
+        const [y,m,d] = key.split("-");
+        const label = formatDay(`${y}-${String(+m + 1).padStart(2,"0")}-${d.padStart(2,"0")}`);
+        return +y === today.getFullYear() ? label : `${label} ${y}`;
+    }
 
     return(
         <>
@@ -159,7 +171,8 @@ export default function Calendar(){
                     <button
                         type="button"
                         key={dayNum}
-                        className={`date-cell ${selectedDay === dateKey ? "selected" : ""} ${todayKey === dateKey ? "today" : ""}`}
+                        className={`date-cell ${selectedDay === dateKey ? "selected" : ""} ${todayKey === dateKey ? "today" : ""} ${notes[dateKey] ? "has-note" : ""} ${new Date(year,month,dayNum) < todayStart ? "past" : ""}`}
+                        disabled={!loaded}
                         aria-current={todayKey === dateKey ? "date" : undefined}
                         onClick={() => setSelectedDay(dateKey)}
                     >
@@ -170,6 +183,29 @@ export default function Calendar(){
                 })}
                 </div>
             </div>
+            <aside className="upcoming panel">
+                <div className="panel_head"><h2 className="section_title">Coming up</h2></div>
+                <div className="panel_body">
+                    {loadError && (
+                        <div className="load_error" role="alert">
+                            {loadError}
+                            <button type="button" className="show_more_btn" onClick={fetch_notes}>Try again</button>
+                        </div>
+                    )}
+                    {loaded && upcoming.length === 0 && (
+                        <div className="panel_empty">
+                            <div>Nothing planned yet</div>
+                            Pick a day to add a note
+                        </div>
+                    )}
+                    {upcoming.map(key => (
+                        <button type="button" key={key} className="upcoming_note" onClick={() => openDay(key)}>
+                            <span className="upcoming_day">{upcomingLabel(key)}</span>
+                            <span className="upcoming_text">{notes[key]}</span>
+                        </button>
+                    ))}
+                </div>
+            </aside>
         </main>
         </PageTransition>
         {selectedDay &&
@@ -188,9 +224,10 @@ export default function Calendar(){
                         maxLength={2000}
                         autoFocus
                     />
+                    {saveError && <span className="form_error" role="alert">{saveError}</span>}
                     <div className="modal_bottom">
-                        {notes[selectedDay] && <button type="button" className="delete_note" onClick={delete_note}>Delete note</button>}
-                        <button type="button" className="save_note" onClick={save_note}>Save note</button>
+                        {notes[selectedDay] && <ConfirmDelete label="Delete note" question="Delete this note?" onDelete={delete_note} />}
+                        <button type="button" className="save_note" disabled={saving || (!noteText.trim() && !notes[selectedDay])} onClick={save_note}>Save note</button>
                     </div>
                 </div>
             </div>
