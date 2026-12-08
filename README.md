@@ -83,7 +83,7 @@ cd ../server && npm run dev
 Open <http://localhost:8000>, create an account, and search a route (for example Athens → Rome).
 
 For frontend development with hot reload, also run `npm start` in `client/`. It proxies `/api` to port 8000.
-
+Also available, on <https://pixida.onrender.com/>
 ## Data sources & attribution
 
 - Sight descriptions and photos come from [Wikipedia](https://www.wikipedia.org) and [Wikimedia Commons](https://commons.wikimedia.org) under their respective licences.
