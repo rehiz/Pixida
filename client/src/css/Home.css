@@ -1230,8 +1230,10 @@ button.weather_day { color: var(--text); line-height: 1.5; cursor: pointer; }
   transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 /* Grows over the text beside it, so nothing moves */
-.event-image:hover,
-.event:focus-visible .event-image { z-index: 1; transform: scale(1.5); box-shadow: var(--shadow); }
+@media (hover: hover) {
+  .event-image:hover,
+  .event:focus-visible .event-image { z-index: 1; transform: scale(1.5); box-shadow: var(--shadow); }
+}
 .event.event--skeleton { height: 78px; margin-bottom: 8px; border: none; }
 
 /* ---------- Skeletons ---------- */
@@ -1263,8 +1265,10 @@ button.weather_day { color: var(--text); line-height: 1.5; cursor: pointer; }
 /* Medium screens: smaller cards */
 @media (max-width: 1100px) {
   .sites-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
-  .event { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; }
-  .event-image { display: none; }
+  .event { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; }
+  .event-image { width: 96px; height: 64px; }
+  .event .event-venue { align-items: flex-start; white-space: normal; overflow-wrap: anywhere; }
+  .event .event-venue svg { flex-shrink: 0; margin-top: 2px; }
 }
 
 /* Short screens: compact weather so the lower tiles get the room */
