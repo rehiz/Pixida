@@ -1,259 +1,153 @@
+/* Login and sign-up: a window seat. Colours come from the theme in Home.css */
 
-.og_page{
-  background: linear-gradient(180deg, #7fc8f8 0%, #d6ebf7 100%);
+.og_page {
   min-height: 100vh;
-  width: 100%;
-}
-.Wrapper {
+  min-height: 100dvh;
   display: flex;
-  justify-content: center;
   align-items: center;
-  height: 90vh;
+  justify-content: center;
+  gap: clamp(48px, 9vw, 144px);
+  padding: 32px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  /* Cabin wall, lighter where the daylight comes in */
+  background:
+    radial-gradient(60% 75% at 32% 42%, rgba(255, 255, 255, 0.75), transparent),
+    linear-gradient(180deg, #e0f0fa 0%, #bbdcf0 100%);
+}
+/* Lower wall panel, one shade deeper */
+.og_page::after {
+  content: "";
+  position: absolute;
+  inset: auto -8% 0;
+  z-index: -1;
+  height: 16vh;
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50% 50% 0 0 / 36px 36px 0 0;
+  background: linear-gradient(180deg, #a9d1e9, #9ac7e3);
 }
 
-.Wrapper .Box {
-  height: 500px;
-  width: 90%;
-  max-width: 900px;
-  border-radius: 12px;
-  background: white;
-  box-shadow: 0 10px 30px #075985;
-  overflow: hidden;
-  
+/* ---------- Plane window ---------- */
+
+.cabin_window {
+  --shape: 50% / 37%;
+  flex-shrink: 0;
+  height: min(76vh, 640px);
+  aspect-ratio: 0.72;
+  padding: clamp(16px, 3vh, 28px);
+  border-radius: var(--shape);
+  background: linear-gradient(160deg, #ffffff, #d3dfe8);
+  box-shadow: 0 0 0 1px rgba(8, 47, 73, 0.1), 0 16px 32px rgba(8, 47, 73, 0.22);
 }
 
-.Wrapper .ContentRow {
-  display: flex;
+.cabin_view {
+  position: relative;
   height: 100%;
+  overflow: hidden;
+  border-radius: var(--shape);
+  background: url("/plane.jpg") 14% 0 / cover no-repeat;
+}
+/* Depth of the window recess, over both the view and the shade */
+.cabin_view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 6px 18px rgba(8, 47, 73, 0.4), inset 0 0 0 2px rgba(8, 47, 73, 0.12);
 }
 
-.Wrapper .WelcomeBox {
-  background-color: #3A506B;
-  width: 490px;
+.cabin_shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #e4ebf0, #f5f8fa);
+  box-shadow: 0 3px 10px rgba(8, 47, 73, 0.3);
+  transform: translateY(-86%);
+  transition: transform 0.9s cubic-bezier(0.45, 0, 0.15, 1);
+}
+/* Pull tab */
+.cabin_shade::after {
+  content: "";
+  position: absolute;
+  left: 34%;
+  right: 34%;
+  bottom: 12px;
+  height: 7px;
+  border-radius: 4px;
+  background: #c3d1dc;
+  box-shadow: inset 0 1px 2px rgba(8, 47, 73, 0.25), 0 1px 0 white;
+}
+/* Opens once when the page loads */
+@starting-style {
+  .cabin_shade { transform: translateY(0); }
+}
+.og_page:has([type="password"]:focus) .cabin_shade { transform: translateY(-22%); }
+
+/* ---------- Form, printed on a boarding pass ---------- */
+
+/* drop-shadow follows the notches, which box-shadow would not */
+.auth { --notch: 11px; width: 100%; max-width: 420px; filter: drop-shadow(0 2px 3px rgba(8, 47, 73, 0.12)) drop-shadow(0 18px 32px rgba(8, 47, 73, 0.18)); }
+.auth_brand { display: flex; align-items: center; gap: 8px; padding: 16px 32px; border-radius: 20px 20px 0 0; background: var(--primary); color: white; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+.auth_brand svg { font-size: 26px; }
+
+.auth_form {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  position: relative;
+  gap: 16px;
+  padding: 28px 32px 32px;
+  background:
+    radial-gradient(circle at 0 100%, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
 }
+.auth_form h1 { margin: 0 0 8px; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -1px; }
 
-.Wrapper .welcome-title {
-  color: white;
-  font-size: 40px;
-  font-family: "Poppins", sans-serif;
-  margin: 0;
+.auth_field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; }
+.auth_field input {
+  height: 50px;
+  padding: 0 16px;
+  border: 1px solid #6f95ad;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
 }
+.auth_field input:focus { border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: -1px; }
 
-.Wrapper .welcome-message {
-  color: white;
-  font-size: 20px;
-  font-family: "Poppins", sans-serif;
-  margin: 8px 0 0 0;
-}
+.auth_error { margin: 0; color: var(--danger); font-size: 14px; line-height: 20px; }
 
-.Wrapper .signup-txt {
-  position: absolute;
-  top: 16px;
-  right: 130px;
-  color: white;
-  font-size: 15px;
-  margin: 0;
-}
-
-.Wrapper .SignUp-btn {
-  position: absolute;
-  top: 14px;
-  right: 20px;
-  width: 90px;
-  height: 24px;
-  color: white;
-  background-color: #3A506B;
-  border-radius: 10px;
-  border: 1px solid white;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.Wrapper .SignUp-btn:hover {
-  background-color: #2F445A;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
-}
-
-.Wrapper .LoginBox,
-.Wrapper .SignUpBox {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 30px;
-  gap: 7px;
-  position: relative;
-  margin-top: 50px;
-}
-
-.Wrapper .title {
-  position: absolute;
-  top: -35px;
-  left: 30px;
-  font-size: 20px;
-  font-family: "Poppins", sans-serif;
-  color: #3A506B;
-  margin: 0;
-}
-
-.Wrapper .logo-icon {
-  font-size: 22px;
-  vertical-align: middle;
-  margin-right: 4px;
-}
-
-.Wrapper .login-txt,
-.Wrapper .Signup-txt {
-  font-size: 24px;
-  font-weight: 600;
-  font-family: "Poppins", sans-serif;
-  margin: 0;
-}
-
-.Wrapper .input-box {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.Wrapper .input-field {
-  height: 38px;
-  width: 250px;
-  background-color: white;
-  border-radius: 8px;
-  border: 1px solid #3A506B;
-  padding: 0 12px;
-  font-size: 14px;
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-.Wrapper .input-field:focus {
-  border-color: #2F445A;
-  box-shadow: 0 0 0 3px rgba(58, 80, 107, 0.15);
-}
-
-.Wrapper .Submit-btn {
-  margin-top: 10px;
-  font-size: 15px;
-  height: 38px;
-  width: 220px;
-  border-radius: 15px;
+.Submit-btn {
+  height: 50px;
+  margin-top: 8px;
   border: none;
-  background-color: #3A506B;
+  border-radius: 14px;
+  background: var(--primary);
   color: white;
+  font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s;
 }
+.Submit-btn:hover { background: var(--primary-dark); }
 
-.Wrapper .Submit-btn:hover {
-  background-color: #2F445A;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+/* Tear-off stub: the way to the other form */
+.auth_stub {
+  position: relative;
+  padding: 16px 32px;
+  border-radius: 0 0 20px 20px;
+  background:
+    radial-gradient(circle at 0 0, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
 }
+.auth_stub::before { content: ""; position: absolute; top: -1px; left: 20px; right: 20px; border-top: 2px dashed #b9cddb; }
+.auth_toggle { margin: 0; color: var(--text-muted); font-size: 14px; }
+.SignUp-btn { padding: 4px 6px; border: none; border-radius: 6px; background: none; color: var(--primary); font-weight: 600; cursor: pointer; }
+.SignUp-btn:hover { text-decoration: underline; }
+.auth :is(button, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-.Wrapper .toggleAnimation {
-  animation: toggleAnimation 650ms cubic-bezier(0.22, 0.61, 0.36, 1);
+@media (max-width: 900px) {
+  .og_page { flex-direction: column; justify-content: flex-start; gap: 24px; padding: 24px 16px; }
+  .cabin_window { height: 208px; padding: 12px; }
+  .cabin_shade::after { bottom: 6px; height: 4px; }
+  .auth_brand, .auth_form, .auth_stub { padding-inline: 24px; }
+  .auth_form h1 { font-size: 28px; line-height: 36px; }
 }
-
-@keyframes toggleAnimation {
-  0% {
-      opacity: 0;
-      transform: translateX(-30px);
-  }
-  60% {
-      opacity: 0.6;
-  }
-  100% {
-      opacity: 1;
-      transform: translateX(0);
-  }
-}
-
-@media (max-width: 768px) {
-  .Wrapper {
-    height: auto;
-    min-height: 100vh;
-    padding: 20px 16px;
-  }
-
-  .Wrapper .Box {
-    height: auto;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: 0 8px 24px rgba(7, 89, 133, 0.3);
-  }
-
-  .Wrapper .ContentRow {
-    flex-direction: column;
-    height: auto;
-  }
-
-  /* Welcome panel becomes top header */
-  .Wrapper .WelcomeBox {
-    width: 100%;
-    padding: 24px 20px 60px;
-    min-height: 160px;
-  }
-
-  .Wrapper .welcome-title {
-    font-size: 28px;
-    text-align: center;
-  }
-
-  .Wrapper .welcome-message {
-    font-size: 14px;
-    text-align: center;
-  }
-
-  .Wrapper .signup-txt {
-    position: static;
-    margin-top: 0;
-    font-size: 13px;
-    text-align: center;
-    margin-bottom: 8px;
-  }
-
-  .Wrapper .SignUp-btn {
-    position: static;
-    margin: 0 auto 12px;
-  }
-
-  /* Login/Signup form */
-  .Wrapper .LoginBox,
-  .Wrapper .SignUpBox {
-    width: 100%;
-    margin-top: 0;
-    padding: 40px 20px 30px;
-    gap: 10px;
-  }
-
-  .Wrapper .title {
-    position: static;
-    margin-bottom: 8px;
-    text-align: center;
-    width: 100%;
-  }
-
-  .Wrapper .input-field {
-    width: 100%;
-    max-width: 280px;
-  }
-
-  .Wrapper .Submit-btn {
-    width: 100%;
-    max-width: 280px;
-  }
-
-  .Wrapper .input-box {
-    width: 100%;
-  }
-}
-

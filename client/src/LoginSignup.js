@@ -1,4 +1,4 @@
-import { FiCompass } from "react-icons/fi";
+import { FaRegCompass } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 import "./css/App.css";
@@ -26,9 +26,6 @@ function LoginSignup() {
   });
 
   const [error, setError] = useState("");
-
-  let TogglebtnText = showDiv ? "Sign in" : "Sign Up";
-  let toggletxt = showDiv ? "Already have an account?" : "Don't have an account?";
 
   const handleLoginChange = (e) => {
     setLoginForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -98,143 +95,63 @@ const handleToggle = () => {
     }
   };
 
+  const field = (form, onChange, name, label, type, autoComplete) => (
+    <label className="auth_field">
+      {label}
+      <input type={type} name={name} value={form[name]} onChange={onChange} autoComplete={autoComplete} required />
+    </label>
+  );
+
   return (
     <div className="og_page">
-    <div className="Wrapper">
-      <div className="Box">
-        <div className="ContentRow">
-          {/* Left panel */}
-          <div className="WelcomeBox">
-            
-            <p className="signup-txt">{toggletxt}</p>
-            <button className="SignUp-btn" onClick={handleToggle}>
-              {TogglebtnText}
-            </button>
-            <h3 className="welcome-title">Welcome to Pixida</h3>
-            <p className="welcome-message">The ultimate travelling guide.</p>
-
-          </div>
-
-          {/* LOGIN */}
-          {!showDiv && (
-            <div className="LoginBox toggleAnimation">
-              <h1 className="title">
-                <FiCompass className="logo-icon" />
-                Pixida
-              </h1>
-              <h2 className="login-txt">Login</h2>
-
-              <div className="input-box">
-                <input
-                  type="text"
-                  className="input-field"
-                  placeholder="Email"
-                  autoComplete="off"
-                  required
-                  name="email"
-                  value={loginForm.email}
-                  onChange={handleLoginChange}
-                />
-              </div>
-
-              <div className="input-box">
-                <input
-                  type="password"
-                  className="input-field"
-                  placeholder="Password"
-                  autoComplete="off"
-                  required
-                  name="password"
-                  value={loginForm.password}
-                  onChange={handleLoginChange}
-                  onKeyDown={(e) => { if (e.key === "Enter") handleLogin(); }}
-                />
-              </div>
-
-              <button className="Submit-btn" onClick={handleLogin}  >
-                Sign in
-              </button>
-
-              <p style={{ color: "red", fontSize: "14px", margin: 0, height: "20px", textAlign: "center" }}>{error}</p>
-            </div>
-          )}
-
-          {/* SIGNUP */}
-          {showDiv && (
-            <div className="SignUpBox toggleAnimation">
-              <h1 className="title">
-                <FiCompass className="logo-icon" />
-                Pixida
-              </h1>
-              <h2 className="Signup-txt">Create Account</h2>
-
-              <div className="input-box">
-                <input
-                  type="text"
-                  className="input-field"
-                  placeholder="Email"
-                  autoComplete="off"
-                  required
-                  name="email"
-                  value={signupForm.email}
-                  onChange={handleSignupChange}
-                />
-              </div>
-
-              <div className="input-box">
-                <input
-                  type="text"
-                  className="input-field"
-                  placeholder="Username"
-                  autoComplete="off"
-                  required
-                  name="username"
-                  value={signupForm.username}
-                  onChange={handleSignupChange}
-                />
-              </div>
-
-              <div className="input-box">
-                <input
-                  type="password"
-                  className="input-field"
-                  placeholder="Password"
-                  autoComplete="off"
-                  required
-                  name="password"
-                  value={signupForm.password}
-                  onChange={handleSignupChange}
-                />
-              </div>
-
-              <div className="input-box">
-                <input
-                  type="password"
-                  className="input-field"
-                  placeholder="Confirm Password"
-                  autoComplete="off"
-                  required
-                  name="confirmPassword"
-                  value={signupForm.confirmPassword}
-                  onChange={handleSignupChange}
-                  
-                />
-              </div>
-
-              <button className="Submit-btn" onClick={handleSignup}>
-                Sign up
-              </button>
-
-              <Link to="/privacy" className="privacy_link">How we use your data</Link>
-
-              <p style={{ color: "red", fontSize: "14px", margin: 0, height: "20px", textAlign: "center" }}>{error}</p>
-            </div>
-          )}
-          
-        </div>
-        
+      {/* Plane window; the shade comes down while a password field has focus (App.css) */}
+      <div className="cabin_window" aria-hidden="true">
+        <div className="cabin_view"><div className="cabin_shade" /></div>
       </div>
-    </div>
+
+      <main className="auth">
+        <div className="auth_brand"><FaRegCompass /> Pixida</div>
+
+        <form
+          key={showDiv ? "signup" : "login"}
+          className="auth_form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (showDiv) handleSignup();
+            else handleLogin();
+          }}
+        >
+          <h1>{showDiv ? "Create your account" : "Welcome back"}</h1>
+
+          {showDiv ? (
+            <>
+              {field(signupForm, handleSignupChange, "email", "Email", "text", "email")}
+              {field(signupForm, handleSignupChange, "username", "Username", "text", "nickname")}
+              {field(signupForm, handleSignupChange, "password", "Password", "password", "new-password")}
+              {field(signupForm, handleSignupChange, "confirmPassword", "Confirm password", "password", "new-password")}
+            </>
+          ) : (
+            <>
+              {field(loginForm, handleLoginChange, "email", "Email", "text", "username")}
+              {field(loginForm, handleLoginChange, "password", "Password", "password", "current-password")}
+            </>
+          )}
+
+          {error && <p className="auth_error" role="alert">{error}</p>}
+
+          <button type="submit" className="Submit-btn">{showDiv ? "Create account" : "Sign in"}</button>
+        </form>
+
+        <div className="auth_stub">
+          <p className="auth_toggle">
+            {showDiv ? "Already have an account?" : "New to Pixida?"}
+            <button type="button" className="SignUp-btn" onClick={handleToggle}>
+              {showDiv ? "Sign in" : "Create account"}
+            </button>
+          </p>
+          {showDiv && <Link to="/privacy" className="privacy_link">How we use your data</Link>}
+        </div>
+      </main>
     </div>
   );
 }
