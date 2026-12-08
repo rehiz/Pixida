@@ -738,9 +738,9 @@ button { font: inherit; }
   font-size: 16px;
   font-weight: 700;
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  min-width: 0;
+  overflow-wrap: anywhere; /* long city names wrap */
 }
 .section_icon { flex-shrink: 0; font-size: 20px; color: var(--primary); }
 
@@ -760,6 +760,8 @@ button { font: inherit; }
   font-size: 12px;
   color: var(--text-muted);
 }
+
+.panel_note svg { flex-shrink: 0; }
 
 .panel_empty {
   display: flex;
@@ -1059,6 +1061,7 @@ button { font: inherit; }
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  font-size: small;
   min-height: 100px;
   padding: 10px 8px;
   border-radius: 14px;
@@ -1323,7 +1326,7 @@ button { font: inherit; }
     align-items: flex-start;
     justify-content: center;
     gap: 4px;
-    max-width: 240px;
+    max-width: 190px;
     padding: 8px 16px;
     border-bottom: none;
     border-right: 1px solid var(--line);
