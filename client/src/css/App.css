@@ -1,105 +1,85 @@
-/* Login and sign-up: a window seat. Colours come from the theme in Home.css */
+/* Login and sign-up: a suitcase that packs itself as the form is filled in.
+   Colours come from the theme in Home.css */
 
 .og_page {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(48px, 9vw, 144px);
+  gap: clamp(40px, 7vw, 112px);
   padding: 32px;
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  /* Cabin wall, lighter where the daylight comes in */
-  background:
-    radial-gradient(60% 75% at 32% 42%, rgba(255, 255, 255, 0.75), transparent),
-    linear-gradient(180deg, #e0f0fa 0%, #bbdcf0 100%);
+  background: #e8f3fa;
 }
-/* Lower wall panel, one shade deeper */
+/* Floor */
 .og_page::after {
   content: "";
   position: absolute;
-  inset: auto -8% 0;
+  inset: 64% 0 0;
   z-index: -1;
-  height: 16vh;
-  border-top: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50% 50% 0 0 / 36px 36px 0 0;
-  background: linear-gradient(180deg, #a9d1e9, #9ac7e3);
+  background: #d3e7f3;
 }
 
-/* ---------- Plane window ---------- */
+/* ---------- Suitcase ---------- */
 
-.cabin_window {
-  --shape: 50% / 37%;
-  flex-shrink: 0;
-  height: min(76vh, 640px);
-  aspect-ratio: 0.72;
-  padding: clamp(16px, 3vh, 28px);
-  border-radius: var(--shape);
-  background: linear-gradient(160deg, #ffffff, #d3dfe8);
-  box-shadow: 0 0 0 1px rgba(8, 47, 73, 0.1), 0 16px 32px rgba(8, 47, 73, 0.22);
-}
+.suitcase { flex: 0 1 500px; min-width: 0; overflow: visible; }
 
-.cabin_view {
+/* Items wait above the case and drop in when their field is filled */
+.case_item { opacity: 0; transform: translateY(-190px) rotate(-8deg); transform-origin: 240px 240px; transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.2s; }
+.case_item.packed { opacity: 1; transform: none; }
+
+.case_lid { transform-origin: 240px 252px; transition: transform 0.45s cubic-bezier(0.5, 0, 0.3, 1) 0.25s; }
+.case_lining { transition: opacity 0.2s 0.45s; }
+.closed .case_lid { transform: scaleY(0.14); }
+.closed .case_lining { opacity: 0; }
+.closed .case_item.packed { transform: translateY(96px); transition: transform 0.3s ease-in; }
+
+.case_sock { transform-origin: 292px 244px; animation: flop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes flop { from { transform: scaleY(0); } }
+
+/* ---------- Form, on a luggage tag ---------- */
+
+.auth {
   position: relative;
-  height: 100%;
-  overflow: hidden;
-  border-radius: var(--shape);
-  background: url("/plane.jpg") 14% 0 / cover no-repeat;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 48px;
+  padding: 64px 32px 24px;
+  border-radius: 72px 72px 20px 20px;
+  background: var(--surface);
+  box-shadow: 0 2px 4px rgba(8, 47, 73, 0.08), 0 16px 36px rgba(8, 47, 73, 0.14);
 }
-/* Depth of the window recess, over both the view and the shade */
-.cabin_view::after {
+/* Eyelet, with the cord looped through it */
+.auth::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 6px 18px rgba(8, 47, 73, 0.4), inset 0 0 0 2px rgba(8, 47, 73, 0.12);
+  top: 20px;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 30px;
+  border: 6px solid #f5b840;
+  border-radius: 50%;
+  background: #d3e7f3;
 }
-
-.cabin_shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #e4ebf0, #f5f8fa);
-  box-shadow: 0 3px 10px rgba(8, 47, 73, 0.3);
-  transform: translateY(-86%);
-  transition: transform 0.9s cubic-bezier(0.45, 0, 0.15, 1);
-}
-/* Pull tab */
-.cabin_shade::after {
+.auth::after {
   content: "";
   position: absolute;
-  left: 34%;
-  right: 34%;
-  bottom: 12px;
-  height: 7px;
-  border-radius: 4px;
-  background: #c3d1dc;
-  box-shadow: inset 0 1px 2px rgba(8, 47, 73, 0.25), 0 1px 0 white;
+  top: -48px;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 86px;
+  border: 4px solid var(--primary-dark);
+  border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
 }
-/* Opens once when the page loads */
-@starting-style {
-  .cabin_shade { transform: translateY(0); }
-}
-.og_page:has([type="password"]:focus) .cabin_shade { transform: translateY(-22%); }
 
-/* ---------- Form, printed on a boarding pass ---------- */
+.auth_brand { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--primary); font-size: 18px; font-weight: 600; }
+.auth_brand svg { font-size: 22px; }
 
-/* drop-shadow follows the notches, which box-shadow would not */
-.auth { --notch: 11px; width: 100%; max-width: 420px; filter: drop-shadow(0 2px 3px rgba(8, 47, 73, 0.12)) drop-shadow(0 18px 32px rgba(8, 47, 73, 0.18)); }
-.auth_brand { display: flex; align-items: center; gap: 8px; padding: 16px 32px; border-radius: 20px 20px 0 0; background: var(--primary); color: white; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
-.auth_brand svg { font-size: 26px; }
-
-.auth_form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 28px 32px 32px;
-  background:
-    radial-gradient(circle at 0 100%, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
-}
-.auth_form h1 { margin: 0 0 8px; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -1px; }
+.auth_form { display: flex; flex-direction: column; gap: 16px; }
+.auth_form h1 { margin: 0 0 8px; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.8px; }
 
 .auth_field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; }
 .auth_field input {
@@ -129,25 +109,16 @@
 }
 .Submit-btn:hover { background: var(--primary-dark); }
 
-/* Tear-off stub: the way to the other form */
-.auth_stub {
-  position: relative;
-  padding: 16px 32px;
-  border-radius: 0 0 20px 20px;
-  background:
-    radial-gradient(circle at 0 0, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% 0, transparent var(--notch), var(--surface) calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
-}
-.auth_stub::before { content: ""; position: absolute; top: -1px; left: 20px; right: 20px; border-top: 2px dashed #b9cddb; }
+.auth_stub { margin-top: 16px; }
 .auth_toggle { margin: 0; color: var(--text-muted); font-size: 14px; }
 .SignUp-btn { padding: 4px 6px; border: none; border-radius: 6px; background: none; color: var(--primary); font-weight: 600; cursor: pointer; }
 .SignUp-btn:hover { text-decoration: underline; }
 .auth :is(button, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 @media (max-width: 900px) {
-  .og_page { flex-direction: column; justify-content: flex-start; gap: 24px; padding: 24px 16px; }
-  .cabin_window { height: 208px; padding: 12px; }
-  .cabin_shade::after { bottom: 6px; height: 4px; }
-  .auth_brand, .auth_form, .auth_stub { padding-inline: 24px; }
-  .auth_form h1 { font-size: 28px; line-height: 36px; }
+  .og_page { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 24px 16px; }
+  .og_page::after { display: none; }
+  .suitcase { flex: none; width: 240px; }
+  .auth { margin-top: 0; padding: 28px 24px 20px; border-radius: 20px; }
+  .auth::before, .auth::after { display: none; }
 }
