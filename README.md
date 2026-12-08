@@ -4,8 +4,6 @@ Search a route once and get flights, the weather forecast, top sights and live e
 
 Bachelor thesis project (CSD5314), Department of Computer Science, University of Crete.
 
-![Search results dashboard](docs/screenshots/dashboard.jpg)
-
 ## Features
 
 - **Flight search:** outbound and return tabs; sort by best, cheapest or fastest; a direct-only filter; expandable details for each leg and layover; and a link to book.
@@ -18,10 +16,6 @@ Bachelor thesis project (CSD5314), Department of Computer Science, University of
 - **Calendar:** notes saved per day for each user.
 - **Reviews:** destination reviews you can filter by country and city. Authors and admins can delete them.
 - **Accounts:** sign-up and login with hashed passwords (bcrypt) and JWT-protected API routes. Admins have extra rights.
-
-| Landing | Calendar | Reviews |
-| --- | --- | --- |
-| ![Landing page](docs/screenshots/landing.jpg) | ![Calendar](docs/screenshots/calendar.jpg) | ![Reviews](docs/screenshots/reviews.jpg) |
 
 ## Tech stack
 
