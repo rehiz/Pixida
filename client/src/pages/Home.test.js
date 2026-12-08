@@ -1,0 +1,45 @@
+import { render, screen, fireEvent } from "@testing-library/react";
+import Home from "./Home";
+
+vi.mock("../ProtectedRoute.js", () => ({ useCurrentUser: () => ({ username: "alice" }) }));
+vi.mock("../components/Navbar.js", () => ({ default: () => null }));
+vi.mock("../components/AiWidget.js", () => ({ default: () => null }));
+vi.mock("../components/TranslateWidget.js", () => ({ default: () => null }));
+vi.mock("../components/SearchForm.js", () => ({
+  default: ({ setFrom, setTo, setDate, search }) => (
+    <>
+      <button onClick={() => { setFrom("ATH"); setTo("FCO"); setDate("2099-01-01"); }}>fill</button>
+      <button onClick={search}>search</button>
+    </>
+  ),
+}));
+
+test("results switch between Flights and Destination, and keep the flight filters", async () => {
+  window.scrollTo = () => {};
+  vi.stubGlobal("fetch", async (url) => ({
+    ok: true,
+    status: 200,
+    json: async () => (url.startsWith("/api/flights") ? { best_flights: [], other_flights: [] } : []),
+  }));
+  render(<Home />);
+  fireEvent.click(screen.getByText("fill"));
+  fireEvent.click(screen.getByText("search"));
+
+  const destination = await screen.findByRole("tab", { name: "Destination" });
+  fireEvent.click(screen.getByRole("button", { name: "Direct only" }));
+  expect(screen.queryByRole("heading", { name: /Weather/ })).toBeNull();
+
+  fireEvent.click(destination);
+  expect(screen.getByRole("heading", { name: /Weather/ })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Direct only" })).toBeNull();
+
+  fireEvent.click(screen.getByRole("tab", { name: "Flights" }));
+  expect(screen.getByRole("button", { name: "Direct only" }).className).toContain("active");
+
+  // A new search opens on Flights
+  fireEvent.click(destination);
+  fireEvent.click(screen.getByText("search"));
+  expect((await screen.findByRole("tab", { name: "Flights" })).getAttribute("aria-selected")).toBe("true");
+  await screen.findByText("No flights found for this date");
+  vi.unstubAllGlobals();
+});

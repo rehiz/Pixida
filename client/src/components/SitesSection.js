@@ -4,6 +4,13 @@ function stars(rate) {
   return Math.min(Math.ceil(parseInt(rate) / 1.5), 5);
 }
 
+// Wikimedia sometimes refuses a thumbnail: try the original once
+function showOriginal({ currentTarget: img }) {
+  if (img.dataset.retried) return;
+  img.dataset.retried = "true";
+  img.src = img.src.replace(/\/commons\/thumb\/(\w+\/\w+\/[^/]+)\/[^/]+$/, "/commons/$1");
+}
+
 export default function SitesSection({ sites, sitesLoading, city }) {
   return (
     <section className="panel sites-panel">
@@ -31,10 +38,10 @@ export default function SitesSection({ sites, sitesLoading, city }) {
 
         {!sitesLoading && sites.length > 0 && (
           <div className="sites-grid">
-            {sites.map((s) => (
+            {sites.map((s, i) => (
               <a key={s.xid} href={s.url} target="_blank" rel="noopener noreferrer" className="site" title={s.description}>
                 <div className="site-media">
-                  {s.image && <img src={s.image} alt="" className="site-image" loading="lazy" />}
+                  {s.image && <img src={s.image} alt="" className="site-image" decoding="async" onError={showOriginal} loading={i < 12 ? "eager" : "lazy"} />}
                   {s.rate && (
                     <span className="site-rate">
                       <MdStar /> {stars(s.rate)}

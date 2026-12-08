@@ -680,21 +680,38 @@ button { font: inherit; }
 .trip_stat--price svg { color: white; }
 .trip_stat--price strong { font-size: 15px; }
 
-/* Grid: flights | (weather / sights + events) */
-.dashboard_grid {
+/* Main switch between the flights and the destination */
+.view_tabs { display: flex; gap: 28px; padding: 0 4px; border-bottom: 1px solid var(--line); }
+.view_tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 6px 2px 10px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.view_tab svg { font-size: 20px; }
+.view_tab:hover { color: var(--primary); }
+.view_tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* One view at a time: flights, or weather above sights + events */
+.dash_view {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(440px, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 14px;
 }
-
-.dash_side {
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 14px;
-}
+.dash_view--destination { grid-template-rows: auto minmax(0, 1fr); }
+.dash_view[hidden] { display: none; }
 
 .dash_row {
   min-height: 0;
@@ -715,12 +732,7 @@ button { font: inherit; }
   -webkit-backdrop-filter: saturate(160%) blur(22px);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow);
-  animation: fadeUp 0.5s var(--ease) both;
 }
-.flights-panel { animation-delay: 0.05s; }
-.weather-panel { animation-delay: 0.1s; }
-.sites-panel { animation-delay: 0.16s; }
-.events-panel { animation-delay: 0.22s; }
 
 .panel_head {
   display: flex;
@@ -1056,6 +1068,7 @@ button { font: inherit; }
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(76px, 1fr);
+  min-height: 120px;
   gap: 8px;
   padding: 12px;
   overflow-x: auto;
@@ -1067,7 +1080,7 @@ button { font: inherit; }
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-height: 150px;
+  min-height: 100px;
   padding: 10px 8px;
   border-radius: 14px;
   background: var(--surface);
@@ -1264,10 +1277,8 @@ button { font: inherit; }
    Responsive
    ========================================================================== */
 
-/* Medium screens: tighter columns, smaller cards */
-@media (max-width: 1380px) {
-  .dashboard_grid { grid-template-columns: minmax(400px, 1fr) minmax(0, 1.1fr); }
-  .dash_row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* Medium screens: smaller cards */
+@media (max-width: 1100px) {
   .sites-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
   .event { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; }
   .event-image { display: none; }
@@ -1286,10 +1297,65 @@ button { font: inherit; }
   .example_title { margin-bottom: 8px; }
 }
 
+/* Wide screens: the flights panel has the full width, so one header row and roomier cards */
+@media (min-width: 1101px) {
+  .flights-panel .panel_head { flex-direction: row; align-items: center; gap: 20px; }
+  .flights-panel .flight_tabs { flex: 0 0 440px; }
+  .flights-panel .flight-controls { flex: 1; }
+  .flights-panel .flight-card { gap: 8px 24px; padding: 16px 24px; }
+  .flights-panel .flight-side { padding-left: 24px; }
+  /* Airline on the left, so the route line stays short */
+  .flights-panel .flight-main {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(0, 420px);
+    align-items: center;
+    gap: 24px;
+  }
+  .flights-panel .tl-point { min-width: 64px; font-variant-numeric: tabular-nums; }
+
+  /* Weather as a slim strip: day, icon and temperatures side by side */
+  .weather_strip { grid-auto-columns: minmax(max-content, 1fr); padding: 8px; }
+  .weather_day {
+    display: grid;
+    grid-template: "weekday icon temps" auto "date icon rain" auto / auto auto auto;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    justify-items: start;
+    gap: 0 8px;
+    min-height: 56px;
+    padding: 8px;
+    border-radius: 12px;
+  }
+  .weather_day .wd_weekday { grid-area: weekday; }
+  .weather_day .wd_date { grid-area: date; }
+  .weather_day .wd_icon { grid-area: icon; font-size: 32px; margin: 0; }
+  .weather_day .wd_temps { grid-area: temps; }
+  .weather_day .wd_temps strong { font-size: 15px; }
+  .weather_day .wd_rain { grid-area: rain; }
+}
+/* Room to center the route in the card, and for the weather title beside the days */
+@media (min-width: 1400px) {
+  .flights-panel .flight-main { grid-template-columns: minmax(180px, 1fr) 420px minmax(0, 0.6fr); }
+  .weather-panel { flex-direction: row; }
+  .weather-panel .panel_head {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    max-width: 240px;
+    padding: 8px 16px;
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+  }
+  .weather-panel .section_title { max-width: 100%; }
+  .weather-panel .weather_strip { flex: 1; min-width: 0; }
+}
+
 /* Tablet: leave the one-screen layout and let panels flow, each with a capped height */
 @media (max-width: 1100px) {
   .home--results { height: auto; min-height: 100vh; padding-right: 24px; }
-  .dashboard_grid { grid-template-columns: minmax(0, 1fr); }
   .flights-panel { height: 75vh; min-height: 480px; }
   .dash_row { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   .sites-panel, .events-panel { height: 560px; }

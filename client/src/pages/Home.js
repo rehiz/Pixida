@@ -20,11 +20,17 @@ import {
   MdThermostat,
   MdSell,
   MdFlight,
+  MdPlace,
 } from "react-icons/md";
 import { WiDaySunny, WiCloudy, WiRain } from "react-icons/wi";
 
 // Destination chat is switched off for now; set to true to bring it back
 const SHOW_DESTINATION_CHAT = false;
+
+const VIEWS = [
+  { key: "flights", label: "Flights", Icon: MdFlight },
+  { key: "destination", label: "Destination", Icon: MdPlace },
+];
 
 const POPULAR = [
   { city: "Rome", code: "FCO" },
@@ -170,6 +176,7 @@ export default function Home() {
   // The search that produced the current results (the form can change afterwards)
   const [trip, setTrip] = useState(null);
   const [searchId, setSearchId] = useState(0);
+  const [view, setView] = useState("flights");
 
   const hasResults = Boolean(outboundFlights || loading);
 
@@ -337,6 +344,7 @@ export default function Home() {
 
       setTrip({ from, to, date, returndate });
       setSearchId((n) => n + 1);
+      setView("flights");
       setLoading(true);
 
       // Destination info doesn't depend on the flights, so load it alongside them
@@ -436,7 +444,21 @@ export default function Home() {
                 weather={weather}
               />
 
-              <div className="dashboard_grid">
+              <div className="view_tabs" role="tablist" aria-label="Trip results">
+                {VIEWS.map(({ key, label, Icon }) => (
+                  <button
+                    key={key} type="button" role="tab"
+                    id={`tab-${key}`} aria-controls={`view-${key}`} aria-selected={view === key}
+                    className={`view_tab${view === key ? " active" : ""}`}
+                    onClick={() => setView(key)}
+                  >
+                    <Icon /> {label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Both views stay mounted, so switching keeps the flight filters */}
+              <div className="dash_view" id="view-flights" role="tabpanel" aria-labelledby="tab-flights" hidden={view !== "flights"}>
                 <FlightsPanel
                   key={searchId}
                   outbound={outboundFlights}
@@ -445,24 +467,24 @@ export default function Home() {
                   loading={loading}
                   error={returnError}
                 />
+              </div>
 
-                <div className="dash_side">
-                  <WeatherSection
-                    weather={weather}
-                    weatherLoading={weatherLoading || (loading && !outboundFlights)}
+              <div className="dash_view dash_view--destination" id="view-destination" role="tabpanel" aria-labelledby="tab-destination" hidden={view !== "destination"}>
+                <WeatherSection
+                  weather={weather}
+                  weatherLoading={weatherLoading || (loading && !outboundFlights)}
+                  city={arrivalCity}
+                />
+                <div className="dash_row">
+                  <SitesSection
+                    sites={sites}
+                    sitesLoading={sitesLoading || (loading && !outboundFlights)}
                     city={arrivalCity}
                   />
-                  <div className="dash_row">
-                    <SitesSection
-                      sites={sites}
-                      sitesLoading={sitesLoading || (loading && !outboundFlights)}
-                      city={arrivalCity}
-                    />
-                    <EventsSection
-                      events={events}
-                      eventsLoading={eventsLoading || (loading && !outboundFlights)}
-                    />
-                  </div>
+                  <EventsSection
+                    events={events}
+                    eventsLoading={eventsLoading || (loading && !outboundFlights)}
+                  />
                 </div>
               </div>
             </section>

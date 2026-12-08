@@ -51,8 +51,8 @@ export default function EventsSection({ events, eventsLoading }) {
 
         {!eventsLoading && list.length > 0 && (
           <div className="events-list">
-            {list.map((e) => {
-              const img = e.images?.find((i) => i.ratio === "16_9" && i.width > 500)?.url || e.images?.[0]?.url;
+            {list.map((e, i) => {
+              const img = e.images?.filter((i) => i.ratio === "16_9" && i.width > 500).sort((a, b) => a.width - b.width)[0]?.url || e.images?.[0]?.url;
               const venue = e._embedded?.venues?.[0];
               const genre = e.classifications?.[0]?.genre?.name;
               const first = e.dates[0];
@@ -82,7 +82,7 @@ export default function EventsSection({ events, eventsLoading }) {
                       )}
                     </span>
                   </div>
-                  {img && <img src={img} alt="" className="event-image" loading="lazy" />}
+                  {img && <img src={img} alt="" className="event-image" decoding="async" loading={i < 6 ? "eager" : "lazy"} />}
                 </a>
               );
             })}

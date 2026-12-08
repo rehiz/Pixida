@@ -17,12 +17,11 @@ async function fetchInBatches(items, batchSize, fn) {
   return results;
 }
 
-function fixWikimediaUrl(url) {
-    if (!url) return url;
-    // Convert: /commons/thumb/X/XX/FILE/300px-FILE  ?  /commons/X/XX/FILE
-    return url.replace(/\/commons\/thumb\/(\w+\/\w+\/[^/]+)\/[^/]+$/, "/commons/$1");
-  }
-  
+// Wikimedia refuses thumbnails in non-standard widths such as 400px; 330px is standard and
+// sharp at the size of a sight card. The originals can be tens of megabytes.
+export function fixWikimediaUrl(url) {
+  return url?.replace(/(\/commons\/thumb\/.+[/-])\d+px-/, "$1330px-");
+}
 
 // Sights from OpenTripMap. Returns [] when the service gives nothing usable
 // (it has started answering with NOT_FOUND / {} for every city).
