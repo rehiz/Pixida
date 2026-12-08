@@ -259,10 +259,23 @@ export default function Home() {
     const return_date = endDate.toISOString().slice(0, 10);
     
     try {
-      const res = await fetch(
-        `/api/weather/searchweather/${encodeURIComponent(to)}/${encodeURIComponent(date)}/${encodeURIComponent(return_date)}`);
+      const place = await fetch(`/api/weather/${encodeURIComponent(to)}`);
+      if (place.status === 401) return handleUnauthorized();
+      if (!place.ok) {
+        setWeather({ error: "Weather forecast is unavailable right now" });
+        return;
+      }
+      const { lat, lon } = await place.json();
 
-      if (res.status === 401) return handleUnauthorized();
+      const params = new URLSearchParams({
+        latitude: lat,
+        longitude: lon,
+        daily: "temperature_2m_max,temperature_2m_min,precipitation_sum,weathercode",
+        start_date: date,
+        end_date: return_date,
+        timezone: "auto",
+      });
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(10000) });
       if (!res.ok) {
         setWeather({ error: "Weather forecast is unavailable right now" });
         return;

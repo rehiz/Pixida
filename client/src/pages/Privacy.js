@@ -10,9 +10,9 @@ const SECTIONS = [
 
 const SHARED = [
   { action: "Message the assistant", sent: "Your message and the recent conversation", to: "Groq" },
-  { action: "Translate text", sent: "The text and the two languages", to: "MyMemory" },
+  { action: "Translate text", sent: "The text, the two languages and your IP address", to: "MyMemory" },
   { action: "Search for flights", sent: "Airports and dates", to: "SerpApi" },
-  { action: "See the weather", sent: "Destination and dates", to: "Open-Meteo" },
+  { action: "See the weather", sent: "Destination, dates and your IP address", to: "Open-Meteo" },
   { action: "See events", sent: "Destination and dates", to: "Ticketmaster" },
   { action: "See sights", sent: "Destination", to: "OpenTripMap, Wikimedia" },
   { action: "Look up a city in Reviews", sent: "The country and the letters you type", to: "GeoNames" },

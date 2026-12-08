@@ -22,5 +22,4 @@ export const loginLimit = limit(15, 10, { skipSuccessfulRequests: true });
 export const registerLimit = limit(60, 20);
 export const aiLimit = limit(1, 10, byUser);
 export const flightLimit = limit(10, 30, byUser);
-export const translateLimit = limit(1, 40, byUser);
 export const postLimit = limit(1, 20, byUser);

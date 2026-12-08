@@ -41,6 +41,7 @@ test("errors don't reveal internals", async () => {
 test("security headers are set", async () => {
   const { headers } = await api.request("/api/users/me");
   assert.match(headers.get("content-security-policy"), /frame-ancestors 'none'/);
+  assert.match(headers.get("content-security-policy"), /connect-src 'self' https:\/\/api\.open-meteo\.com https:\/\/api\.mymemory\.translated\.net/);
   assert.ok(headers.get("strict-transport-security"));
   assert.equal(headers.get("x-powered-by"), null);
 });
