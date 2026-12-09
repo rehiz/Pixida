@@ -1,7 +1,7 @@
 import { clearKept } from "./useKept.js";
 import { FaRegCompass } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Suitcase from "./components/Suitcase.js";
 import "./css/App.css";
 import "./css/Privacy.css";
@@ -29,10 +29,22 @@ function LoginSignup() {
 
   const [error, setError] = useState("");
   const [leaving, setLeaving] = useState(false);
+  const formRef = useRef(null);
+
+  // Web Animations replays on every call, even when the message is unchanged
+  const fail = (message) => {
+    setError(message);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    formRef.current?.animate?.(
+      [0, -8, 8, -6, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+      { duration: 400, easing: "ease-in-out" }
+    );
+  };
 
   // Let the suitcase close first
   const goHome = () => {
     clearKept();   // someone else may have been logged in
+    setError("");
     setLeaving(true);
     setTimeout(() => navigate("/home"), 900);
   };
@@ -52,8 +64,6 @@ const handleToggle = () => {
 
 
   const handleLogin = async () => {
-    setError("");
-
     try {
       const res = await fetch(`${API_URL}/login`, {
         method: "POST",
@@ -72,15 +82,13 @@ const handleToggle = () => {
 
       goHome();
     } catch (err) {
-      setError(err.message);
+      fail(err.message);
     }
   };
 
   const handleSignup = async () => {
-    setError("");
-
     if (signupForm.password !== signupForm.confirmPassword) {
-      setError("Passwords do not match");
+      fail("Passwords do not match");
       return;
     }
 
@@ -101,7 +109,7 @@ const handleToggle = () => {
 
       goHome();
     } catch (err) {
-      setError(err.message);
+      fail(err.message);
     }
   };
 
@@ -122,9 +130,15 @@ const handleToggle = () => {
 
         <form
           key={showDiv ? "signup" : "login"}
+          ref={formRef}
           className="auth_form"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
+            if (Object.values(form).some((value) => !value.trim())) {
+              fail("Please fill in every field");
+              return;
+            }
             if (showDiv) handleSignup();
             else handleLogin();
           }}
