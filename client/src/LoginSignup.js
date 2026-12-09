@@ -34,8 +34,8 @@ function LoginSignup() {
   // Web Animations replays on every call, even when the message is unchanged
   const fail = (message) => {
     setError(message);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    formRef.current?.animate(
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    formRef.current?.animate?.(
       [0, -8, 8, -6, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })),
       { duration: 400, easing: "ease-in-out" }
     );
