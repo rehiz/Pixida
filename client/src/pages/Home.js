@@ -10,10 +10,8 @@ import { formatDay } from "../components/constants.js";
 import WeatherSection, { tripDays } from "../components/WeatherSection.js";
 import SitesSection from "../components/SitesSection.js";
 import EventsSection from "../components/EventsSection.js";
-import TranslateWidget from "../components/TranslateWidget.js";
-import AiWidget from "../components/AiWidget.js";
+import WidgetDock from "../components/WidgetDock.js";
 import PageTransition from "../components/PageTransition.js";
-import ChatWidget from "../components/ChatWidget.js";
 import {
   MdArrowForward,
   MdErrorOutline,
@@ -509,9 +507,7 @@ export default function Home() {
         </main>
       </PageTransition>
 
-      {SHOW_DESTINATION_CHAT && <ChatWidget username={username} />}
-      <TranslateWidget />
-      <AiWidget />
+      <WidgetDock showChat={SHOW_DESTINATION_CHAT} username={username} />
     </>
   );
 }

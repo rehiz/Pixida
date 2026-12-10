@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import Select from "react-select";
-import { MdChat } from "react-icons/md";
 import { COUNTRIES } from "./constants.js";
 import { getMe } from "../api.js";
 
-export default function ChatWidget({username}) {
-  const [open, setOpen] = useState(false);
+export default function ChatWidget({username, open, onClose}) {
   const [country, setCountry] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -133,16 +131,13 @@ export default function ChatWidget({username}) {
   }
 
   return (
-    <div className="Chat-div">
-      <button className="chat_main_btn" aria-label="Open chat" onClick={() => setOpen(!open)}>
-        <MdChat />
-      </button>
+    <>
 
       {open && (
         <div className="chat_panel">
           <div className="chat_upper_panel">
             <span className="title">Destination Chat</span>
-            <button className="exit_chat" onClick={() => setOpen(false)}>&#10006;</button>
+            <button className="exit_chat" aria-label="Close chat" onClick={onClose}>&#10006;</button>
           </div>
 
           <div className="chat_filter_panel">
@@ -211,6 +206,6 @@ export default function ChatWidget({username}) {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

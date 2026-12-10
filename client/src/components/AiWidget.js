@@ -1,11 +1,11 @@
 import React,{ useState, useEffect,useRef} from "react";
-import { BsRobot } from "react-icons/bs";
 
 
-export default function AiWidget() {
-    const [openAssistant, SetOpenAssistant] = useState(false);
+export default function AiWidget({ open, onClose }) {
     const messagesEnd = useRef(null);
     const [Msg,setMsg] = useState("");
+    // Replies are paired with questions by position, so only one question may be in flight
+    const [waiting, setWaiting] = useState(false);
     
     // history of user messages saved on local storage(Initial state)
     const [history,setHistory] = useState(() => {
@@ -30,19 +30,20 @@ export default function AiWidget() {
     // scroll down after each message
     useEffect(() => {
       messagesEnd.current?.scrollIntoView({ behavior: "smooth" });
-    },[history,replyhistory]);
+    },[history,replyhistory,waiting]);
 
     useEffect(() => {
-      if (openAssistant) {
+      if (open) {
         messagesEnd.current?.scrollIntoView({ behavior: "instant" });
       }
-    },[openAssistant]);
+    },[open]);
     
     // Sends the message to our ai agent
     async function sendMessage() {
-      if (!Msg.trim()) return;
+      if (!Msg.trim() || waiting) return;
       const userText = Msg;
       setMsg("");
+      setWaiting(true);
       setHistory(h => [...h, { text: userText}]);
 
       try {
@@ -67,26 +68,24 @@ export default function AiWidget() {
 
         const data = await ai_res.json();
         setReplyHistory(h => [...h,{ text: data }]);
-        setMsg("");
       }catch (err) {
         console.log(err);
         setReplyHistory(h => [...h,{ text: "Error contacting AI." }]);
-      } 
+      } finally {
+        setWaiting(false);
+      }
     }
 
   return (
-    <div className="Assistant-div">
-      <button className="assistant_btn" aria-label="Open AI assistant" onClick={() => {setMsg("");SetOpenAssistant(!openAssistant);}}>
-      <BsRobot className="robot"/>
-      </button>
-      {openAssistant && (
-        <div className="assistant_chat">
+    <>
+      {open && (
+        <div className="assistant_chat" role="dialog" aria-label="Travel assistant">
          
           <div className="upper_panel">
             <span className="title">Travel Assistant</span>
-            <button className="exit_assistant" aria-label="Close assistant" onClick={() => SetOpenAssistant(false)}> &#10006;</button>
+            <button className="exit_assistant" aria-label="Close assistant" onClick={onClose}>&#10005;</button>
           </div>
-          <div className="messages">           
+          <div className="messages" aria-live="polite">
             {history.length === 0 && (
               <div className="messages_empty">Ask me anything about your trip!</div>
             )}
@@ -97,25 +96,27 @@ export default function AiWidget() {
                   {replyhistory[i] && <div className="reply-msg">{replyhistory[i].text}</div>}
                   </React.Fragment>
               ))}
+              {waiting && <div className="reply-msg thinking">Thinking…</div>}
               <div ref={messagesEnd} />
               </div>
           </div>
           <div className="lower_panel">
             <input
               className="assistant_input"
-              placeholder="Ask something..."
+              placeholder="Ask about your trip"
+              aria-label="Message the travel assistant"
               maxLength={1000}
               value = {Msg}
               onChange={(e)=> setMsg(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+              onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && sendMessage()}
               
             />
-            <button className="chat_btn" onClick={sendMessage}  disabled={!Msg.trim()}>
-              <span style={{ transform: "translateY(2px)" }}>&crarr;</span>
+            <button className="chat_btn" aria-label="Send" onClick={sendMessage} disabled={!Msg.trim() || waiting}>
+              <span aria-hidden="true">&crarr;</span>
             </button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

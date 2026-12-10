@@ -238,8 +238,8 @@ button { font: inherit; }
 .delete_actions .danger { background: var(--danger); color: white; }
 
 /* Deleting a note or a review asks first */
-.ask_delete { flex-shrink: 0; height: 32px; padding: 0 10px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 13px; cursor: pointer; }
-.ask_delete:hover { background: #fef2f2; color: var(--danger); }
+.ask_delete { flex-shrink: 0; height: 32px; padding: 0 10px; border: none; border-radius: 32px; background: transparent; color: var(--danger); font-size: 13px; cursor: pointer; }
+.ask_delete:hover { background: #fef2f2; color:  var(--danger); }
 .confirm_delete { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 13px; color: var(--text); }
 .confirm_delete [role="alert"], .form_error { color: var(--danger); }
 .form_error { font-size: 14px; }
