@@ -190,18 +190,18 @@
 
 .save_note {
   flex-shrink: 0;
-  height: 40px;
-  padding: 0 16px;
+  height: 32px;
+  padding: 0 10px;
   border: none;
-  border-radius: 8px;
+  border-radius: 32px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s var(--ease);
+  color: var(--primary);
 }
 .save_note:disabled { opacity: 0.5; cursor: default; }
-.save_note { margin-left: auto; background: var(--primary); color: white; }
-.save_note:hover:enabled { background: var(--primary-dark); }
+.save_note { margin-left: auto;background-color: white;}
+.save_note:hover:enabled { background-color: #e9f6ff; }
 
 /* The list moves under the month */
 @media (max-width: 1100px) {
