@@ -4,7 +4,7 @@
 .og_page {
   position: relative;
   isolation: isolate;
-  min-height: 100vh;
+  min-height: 100svh;
   min-height: 100dvh;
   display: flex;
   align-items: center;
@@ -98,6 +98,7 @@
 .auth_error { margin: 0; color: var(--danger); font-size: 14px; line-height: 20px; }
 
 .Submit-btn {
+  white-space: nowrap;
   height: 50px;
   margin-top: 8px;
   border: none;

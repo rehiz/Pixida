@@ -158,14 +158,14 @@
 
 .modal_card {
   width: min(500px, 92vw);
-  height: min(450px, 90vh);
+  height: min(450px, 90svh);
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 20px;
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 16px 40px rgba(8, 47, 73, 0.16);
   animation: fadeUp 0.2s var(--ease) both;
 }
 .modal_top,

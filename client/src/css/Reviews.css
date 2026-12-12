@@ -39,6 +39,7 @@
 :is(.reviews_page, .review_dialog) .rs__option--is-selected { background: var(--primary); color: white; }
 
 .write_review {
+  white-space: nowrap;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;

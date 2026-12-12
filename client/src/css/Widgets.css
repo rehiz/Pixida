@@ -212,7 +212,7 @@
   overflow-wrap: anywhere;
 }
 .user-msg { align-self: flex-end; border-bottom-right-radius: 4px; background: var(--primary); color: white; }
-.reply-msg { align-self: flex-start; border-bottom-left-radius: 4px; background: #f0f2f5; color: var(--text); }
+.reply-msg { align-self: flex-start; border-bottom-left-radius: 4px; background: #eaf2f8; color: var(--text); }
 .reply-msg.thinking { color: var(--text-muted); font-style: italic; }
 
 .lower_panel {
@@ -232,7 +232,7 @@
   font-size: 14px;
   outline: none;
 }
-.assistant_input:focus { border-color: var(--primary); }
+.assistant_input:focus { border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: -1px; }
 
 .chat_btn {
   display: flex;
@@ -318,12 +318,12 @@
 }
 
 .chat_msg {
-  background: #f0f2f5;
+  background: #eaf2f8;
   border-radius: 10px;
   padding: 6px 10px;
   max-width: 85%;
   align-self: flex-start;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 3px rgba(8, 47, 73, 0.05);
 }
 
 .chat_msg-meta {
@@ -364,10 +364,12 @@
 
 .chat_input:focus {
   border-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
 }
 
 .chat_input:disabled {
-  background: #f5f5f5;
+  background: #f1f6f9;
   cursor: not-allowed;
 }
 
@@ -400,12 +402,12 @@
 }
 
 .chat_messages::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(8, 47, 73, 0.15);
   border-radius: 8px;
 }
 
 .chat_messages::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(8, 47, 73, 0.3);
 }
 
 .chat_msg.mine {
@@ -431,13 +433,13 @@
 .chat_msg-delete {
   background: transparent;
   border: none;
-  color: red;
+  color: var(--danger);
   cursor: pointer;
   font-size: 18px;
   line-height: 1;
   padding: 0 4px;
   opacity: 0.6;
-  transition: all 0.15s;
+  transition: color 0.15s, opacity 0.15s;
 }
 
 .chat_msg-delete:hover {
@@ -455,7 +457,7 @@
     right: 10px;
     left: 10px;
     width: auto;
-    height: 70vh;
+    height: 70svh;
     max-height: 520px;
     z-index: 2000;
   }
@@ -471,7 +473,7 @@
     width: auto;
     z-index: 2000;
   }
-  .assistant_chat { height: min(70vh, 450px); }
+  .assistant_chat { height: min(70svh, 450px); }
   .translate_panes { grid-template-columns: 1fr; height: auto; }
   .translate_input,
   .translated_text { min-height: 110px; }
