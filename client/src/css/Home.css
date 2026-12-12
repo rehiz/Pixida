@@ -39,7 +39,7 @@ body {
   margin: 0;
   background-color: var(--bg);
   color: var(--text);
-  min-height: 100vh;
+  min-height: 100svh;
 }
 
 body::before {
@@ -203,6 +203,7 @@ button { font: inherit; }
 }
 
 .menu_items button {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -234,7 +235,7 @@ button { font: inherit; }
 .delete_dialog input { width: 100%; height: 40px; margin: 4px 0 16px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; }
 .delete_dialog .delete_error { color: var(--danger); }
 .delete_actions { display: flex; justify-content: flex-end; gap: 8px; }
-.delete_actions button { height: 40px; padding: 0 16px; border: none; border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; }
+.delete_actions button { white-space: nowrap; height: 40px; padding: 0 16px; border: none; border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; }
 .delete_actions .danger { background: var(--danger); color: white; }
 
 /* Deleting a note or a review asks first */
@@ -258,7 +259,7 @@ button { font: inherit; }
    ========================================================================== */
 
 .home {
-  min-height: 100vh;
+  min-height: 100svh;
   padding: calc(var(--nav-h) + 16px) 24px 24px;
 }
 
@@ -273,7 +274,7 @@ button { font: inherit; }
 
 /* Results: everything fits in one screen; panels scroll on their own */
 .home--results {
-  height: 100vh;
+  height: 100svh;
   min-height: 680px;
   display: flex;
   flex-direction: column;
@@ -431,6 +432,7 @@ button { font: inherit; }
 .swap_btn:hover { transform: rotate(180deg); background: var(--primary-tint); }
 
 .search_button {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1028,6 +1030,7 @@ button { font: inherit; }
 }
 
 .show_more_btn {
+  white-space: nowrap;
   align-self: center;
   margin-top: 4px;
   padding: 8px 18px;
@@ -1341,8 +1344,8 @@ button.weather_day { color: var(--text); line-height: 1.5; cursor: pointer; }
 
 /* Tablet: leave the one-screen layout and let panels flow, each with a capped height */
 @media (max-width: 1100px) {
-  .home--results { height: auto; min-height: 100vh; padding-right: 24px; }
-  .flights-panel { height: 75vh; min-height: 480px; }
+  .home--results { height: auto; min-height: 100svh; padding-right: 24px; }
+  .flights-panel { height: 75svh; min-height: 480px; }
   .dash_row { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   .sites-panel, .events-panel { height: 560px; }
   .search_div .suitcase { display: none; } /* no room beside the headline */
